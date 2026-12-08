@@ -22,6 +22,8 @@ Inter-file safety rules:
 
 from __future__ import annotations
 
+import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -103,7 +105,10 @@ def build_optimization_plan(
       Phase 2 — remaining high-priority files (scanner score > min_priority)
     """
     dep_graph = DependencyGraph(graph)
-    batches   = dep_graph.build_optimization_order(top_hotspot_n=top_hotspot_n)
+    batches   = dep_graph.build_optimization_order(
+        top_hotspot_n=top_hotspot_n,
+        min_priority=min_priority,
+    )
 
     phases: list[OptimizationPhase] = []
     for i, batch in enumerate(batches):
@@ -116,10 +121,15 @@ def build_optimization_plan(
         if not sf_list:
             continue
 
+        has_profiled_hotspots = any(
+            source_file.hotspot_pct > 0 for source_file in graph.source_files
+        )
         reason = (
-            f"Top-{top_hotspot_n} hotspot files" if i == 0 else
-            f"Transitively affected by hotspot files" if i == 1 else
-            f"High-priority files (score ≥ {min_priority})"
+            f"Top-{top_hotspot_n} hotspot files"
+            if i == 0 and any(sf.hotspot_pct > 0 for sf in sf_list)
+            else "Transitively affected by hotspot files"
+            if i == 1 and has_profiled_hotspots
+            else f"High-priority files (score ≥ {min_priority})"
         )
         phases.append(OptimizationPhase(
             phase_id=i, files=sf_list, reason=reason, backend=backend
@@ -160,6 +170,8 @@ class ProjectOptimizer:
         compat_model: Optional[str] = None,
         compat_key: Optional[str] = None,
         api_key: Optional[str] = None,
+        tolerance: float = 1e-6,
+        run_config: Optional[dict] = None,
     ):
         self.plan                 = plan
         self.hardware             = hardware
@@ -169,11 +181,88 @@ class ProjectOptimizer:
         self.dry_run              = dry_run
         self.console              = console or Console()
         self.max_files_per_phase  = max_files_per_phase
+        self.tolerance            = tolerance
+        self.run_config           = self._load_run_config(run_config)
         self._backend_kwargs      = dict(
             ollama_model=ollama_model, ollama_host=ollama_host,
             compat_url=compat_url, compat_model=compat_model,
             compat_key=compat_key, api_key=api_key,
         )
+
+    def _load_run_config(self, run_config: Optional[dict]) -> Optional[dict]:
+        config_path = self.plan.graph.root / "perflens_validation.json"
+        if run_config is None:
+            if not config_path.is_file():
+                return None
+            run_config = json.loads(config_path.read_text())
+        if not isinstance(run_config, dict):
+            raise ValueError("Project validation configuration must be a JSON object")
+
+        target = run_config.get("target")
+        command = run_config.get("run_command")
+        compare_regex = run_config.get("compare_regex")
+        output_file = run_config.get("output_file")
+        if not isinstance(target, str) or not target:
+            raise ValueError("Project validation configuration requires a target name")
+        if (
+            not isinstance(command, list)
+            or not command
+            or not all(isinstance(item, str) for item in command)
+            or not any("{binary}" in item for item in command)
+        ):
+            raise ValueError(
+                "Project validation run_command must be a string array containing {binary}"
+            )
+        if (
+            (compare_regex is not None and (
+                not isinstance(compare_regex, str) or not compare_regex
+            ))
+            or (compare_regex is None and not output_file)
+        ):
+            raise ValueError(
+                "Project validation configuration requires compare_regex or output_file"
+            )
+        if compare_regex is not None:
+            try:
+                compiled_regex = re.compile(compare_regex)
+            except re.error as exc:
+                raise ValueError(f"Invalid project compare_regex: {exc}") from exc
+            if compiled_regex.groups == 0:
+                raise ValueError(
+                    "Project compare_regex must include a numeric capture group"
+                )
+        if output_file is not None:
+            if not isinstance(output_file, str) or not output_file:
+                raise ValueError("Project output_file must be a non-empty relative path")
+            if Path(output_file).is_absolute():
+                raise ValueError("Project output_file must be relative to the run directory")
+
+        timeout = run_config.get("timeout_seconds", 120)
+        if (
+            not isinstance(timeout, int)
+            or isinstance(timeout, bool)
+            or timeout <= 0
+        ):
+            raise ValueError("Project validation timeout_seconds must be a positive integer")
+        environment = run_config.get("environment", {})
+        if not isinstance(environment, dict):
+            raise ValueError("Project validation environment must be an object")
+
+        normalized = dict(run_config)
+        working_directory = run_config.get("working_directory")
+        if working_directory is not None and not isinstance(working_directory, str):
+            raise ValueError("Project working_directory must be a path string")
+        normalized["working_directory"] = (
+            Path(working_directory) if working_directory is not None else None
+        )
+        if (
+            normalized["working_directory"] is not None
+            and not normalized["working_directory"].is_absolute()
+        ):
+            normalized["working_directory"] = (
+                self.plan.graph.root / normalized["working_directory"]
+            ).resolve()
+        return normalized
 
     # ── Public API ────────────────────────────────────────────────────────────
 
@@ -182,6 +271,7 @@ class ProjectOptimizer:
         result = ProjectOptimizationResult(
             graph=self.plan.graph,
             plan=self.plan,
+            patch_dir=self.patch_dir,
         )
 
         self.patch_dir.mkdir(parents=True, exist_ok=True)
@@ -201,6 +291,8 @@ class ProjectOptimizer:
                 phase_ok = self._run_phase(phase, result, progress, task)
                 if self.validate_each_phase and not self.dry_run:
                     self._validate_phase(phase, result)
+                elif not self.dry_run:
+                    self._mark_phase_unverified(phase, result)
                 if not phase_ok and phase.phase_id == 0:
                     # Critical first phase failed — stop
                     result.error = "Phase 0 optimization failed"
@@ -208,6 +300,22 @@ class ProjectOptimizer:
 
         result.total_duration_s = time.monotonic() - t0
         return result
+
+    def _mark_phase_unverified(
+        self,
+        phase: OptimizationPhase,
+        result: ProjectOptimizationResult,
+    ) -> None:
+        for sf in phase.files:
+            if not sf.optimized_source:
+                continue
+            patch_count = len(sf.optimization_patches)
+            result.files_optimized -= 1
+            result.files_unverified += 1
+            result.patches_retained -= patch_count
+            result.patches_unverified += patch_count
+            sf.optimized_source = None
+            sf.optimization_patches = []
 
     # ── Phase runner ──────────────────────────────────────────────────────────
 
@@ -295,11 +403,14 @@ class ProjectOptimizer:
                     patch_path = self.patch_dir / sf.path.relative_to(self.plan.graph.root)
                     patch_path.parent.mkdir(parents=True, exist_ok=True)
                     patch_path.write_text(opt_r.optimized_source)
+                    if patch_path not in result.patch_files:
+                        result.patch_files.append(patch_path)
 
                     sf.optimized_source     = opt_r.optimized_source
                     sf.optimization_patches = opt_r.patches
                     result.files_optimized += 1
                     result.total_patches   += len(opt_r.patches)
+                    result.patches_retained += len(opt_r.patches)
 
                     self.console.print(
                         f"[green]  ✓ {sf.path.name}[/green]  "
@@ -318,9 +429,12 @@ class ProjectOptimizer:
         phase: OptimizationPhase,
         result: ProjectOptimizationResult,
     ) -> None:
-        """Quick compile-only validation of all patched files in this phase."""
+        """Compile and check correctness for each candidate in this phase."""
         from perflens.validator.checker import PatchValidator
-        validator = PatchValidator(console=self.console)
+        validator = PatchValidator(
+            console=self.console,
+            tolerance=self.tolerance,
+        )
 
         for sf in phase.files:
             if not sf.optimized_source:
@@ -329,18 +443,42 @@ class ProjectOptimizer:
             if not patch_path.exists():
                 continue
 
-            report = validator.validate(original=sf.path, patched=patch_path)
+            validation_kwargs = {}
+            if sf.compile_command is not None:
+                validation_kwargs["compile_command"] = sf.compile_command
+            if self.plan.graph.build_targets:
+                validation_kwargs["build_targets"] = self.plan.graph.build_targets
+            if self.run_config is not None:
+                validation_kwargs["run_config"] = self.run_config
+            report = validator.validate(
+                original=sf.path,
+                patched=patch_path,
+                **validation_kwargs,
+            )
             result.files_validated += 1
+            report.print(self.console)
 
             if not report.passed:
                 self.console.print(
                     f"[red]  ✗ Validation failed: {sf.path.name}[/red]"
                 )
-                result.files_failed += 1
-                # Revert: remove the bad patch
-                patch_path.unlink(missing_ok=True)
+                # Keep the rejected candidate on disk for inspection, but do
+                # not report it as an accepted optimization.
+                patch_count = len(sf.optimization_patches)
+                if report.verdict == "unverified":
+                    result.files_optimized -= 1
+                    result.files_unverified += 1
+                    result.patches_retained -= patch_count
+                    result.patches_unverified += patch_count
+                else:
+                    result.files_failed += 1
+                    result.files_optimized -= 1
+                    result.patches_retained -= patch_count
+                    result.patches_rejected += patch_count
                 sf.optimized_source = None
+                sf.optimization_patches = []
             else:
+                result.patches_passed_validation += len(sf.optimization_patches)
                 self.console.print(
                     f"[green]  ✓ Validated: {sf.path.name}[/green]"
                 )

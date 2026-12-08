@@ -434,7 +434,7 @@ def test_project_optimize_dry_run(example_project):
         "--dry-run",
         "--hw", "a100",
     ])
-    assert result.exit_code in (0, 1)
+    assert result.exit_code == 0
 
 def test_project_optimize_rules_no_build(example_project):
     if not example_project.exists():
@@ -450,6 +450,33 @@ def test_project_optimize_rules_no_build(example_project):
     # Patch directory should have been created
     patch_dir = example_project / "perflens_patches"
     # (may or may not exist depending on whether any rules fired)
+
+def test_project_optimize_exits_nonzero_when_candidates_fail_validation(
+    tmp_path, monkeypatch
+):
+    from perflens.pipeline.project_pipeline import ProjectPipeline
+    from perflens.project.models import (
+        BuildSystem, ProjectGraph, ProjectOptimizationResult,
+    )
+
+    failed_result = ProjectOptimizationResult(
+        graph=ProjectGraph(root=tmp_path, build_system=BuildSystem.BARE),
+        files_optimized=4,
+        files_validated=4,
+        files_failed=4,
+        total_patches=11,
+        patches_retained=0,
+    )
+    monkeypatch.setattr(
+        ProjectPipeline, "run", lambda self: failed_result
+    )
+
+    result = runner.invoke(app, [
+        "project", "optimize", str(tmp_path), "--no-build",
+    ])
+
+    assert result.exit_code == 1
+
 
 def test_project_build_no_build_flag(example_project, tmp_path):
     """--no-build with build command should only collect feedback."""

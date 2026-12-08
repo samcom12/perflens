@@ -2,7 +2,7 @@
 Intel VTune Profiler report parser.
 
 Supports two VTune export formats:
-  1. CSV  — `vtune -report hotspots -format csv -r <result_dir>`
+  1. CSV/TSV — comma- or tab-delimited `vtune -report hotspots` exports
   2. XML  — `vtune -report hotspots -format xml  -r <result_dir>`
 
 If no report is provided, attempts to discover a VTune result directory in the
@@ -36,13 +36,21 @@ _COLUMN_ALIASES: dict[str, str] = {
     "binary":                            "module",
     # Source file / line
     "source file":                       "source_file",
-    "source location":                   "source_file",
+    "source file (full)":                "source_file",
+    "source location":                   "source_location",
     "start line":                        "start_line",
     "line":                              "start_line",
     # Time
     "cpu time":                          "cpu_time_ms",
+    "cpu time (s)":                      "cpu_time_ms",
+    "cpu time (sec)":                    "cpu_time_ms",
+    "cpu time (seconds)":                "cpu_time_ms",
     "cpu time (ms)":                     "cpu_time_ms",
+    "cpu time (millisecond)":            "cpu_time_ms",
+    "cpu time (milliseconds)":           "cpu_time_ms",
     "self cpu time":                     "cpu_time_ms",
+    "self cpu time (s)":                 "cpu_time_ms",
+    "self cpu time (ms)":                "cpu_time_ms",
     "elapsed time":                      "cpu_time_ms",
     "cpu time:self":                     "cpu_time_ms",
     "cpu time (effective)":              "cpu_time_ms",
@@ -69,7 +77,7 @@ _COLUMN_ALIASES: dict[str, str] = {
 
 
 def _norm_col(col: str) -> str:
-    return col.strip().lower()
+    return col.strip().lstrip("\ufeff").lower()
 
 
 class VTuneParser:
@@ -88,47 +96,76 @@ class VTuneParser:
             return self._empty(source)
 
         suffix = report_path.suffix.lower()
-        if suffix == ".csv":
+        if suffix in (".csv", ".tsv"):
             return self._parse_csv(report_path, source)
         elif suffix in (".xml", ".xsl"):
             return self._parse_xml(report_path, source)
         else:
             raise ValueError(f"Unsupported VTune report format: {report_path.suffix or '<no extension>'}")
 
-    # ── CSV ─────────────────────────────────────────────────────────────────
+    # ── Delimited text ────────────────────────────────────────────────────────
 
     def _parse_csv(self, path: Path, source: Optional[Path]) -> ProfileData:
         raw = path.read_text(errors="replace")
 
-        # VTune CSV may have metadata lines before the header; find the header
         lines = raw.splitlines()
-        header_idx = 0
+        header_idx: Optional[int] = None
+        delimiter = ","
+        reader: Optional[csv.DictReader] = None
+
+        # Skip metadata by locating the first row that actually has both
+        # required columns, rather than matching words in arbitrary metadata.
         for i, line in enumerate(lines):
-            if "Function" in line or "CPU Time" in line or "Symbol" in line:
+            candidate_delimiter = (
+                "\t" if line.count("\t") > line.count(",") else ","
+            )
+            columns = next(csv.reader([line], delimiter=candidate_delimiter), [])
+            canonical = {
+                _COLUMN_ALIASES.get(_norm_col(column))
+                for column in columns
+            }
+            if "function" in canonical and "cpu_time_ms" in canonical:
                 header_idx = i
+                delimiter = candidate_delimiter
+                reader = csv.DictReader(
+                    io.StringIO("\n".join(lines[header_idx:])),
+                    delimiter=delimiter,
+                )
                 break
 
-        csv_text = "\n".join(lines[header_idx:])
-        reader = csv.DictReader(io.StringIO(csv_text))
+        if reader is None or header_idx is None:
+            raise ValueError(
+                f"Invalid VTune CSV report: missing function or CPU time column: {path}"
+            )
+
+        # VTune's tab-delimited Hotspots export reports unqualified CPU Time
+        # values in seconds; legacy comma-separated reports use milliseconds.
+        # An explicit unit in the header always overrides that convention.
 
         # Build alias → field mapping for this file's actual columns
         col_map: dict[str, str] = {}
+        cpu_time_column: Optional[str] = None
         if reader.fieldnames:
             for raw_col in reader.fieldnames:
                 canon = _COLUMN_ALIASES.get(_norm_col(raw_col))
                 if canon:
                     col_map[raw_col] = canon
+                    if canon == "cpu_time_ms" and cpu_time_column is None:
+                        cpu_time_column = raw_col
 
         if "function" not in col_map.values() or "cpu_time_ms" not in col_map.values():
             raise ValueError(f"Invalid VTune CSV report: missing function or CPU time column: {path}")
 
+        cpu_time_scale = self._cpu_time_scale(
+            cpu_time_column or "", delimiter, lines[:header_idx]
+        )
         hotspots: list[Hotspot] = []
         total_time = 0.0
 
         for row in reader:
             mapped: dict[str, str] = {col_map[k]: v for k, v in row.items() if k in col_map}
 
-            cpu_ms = self._float(mapped.get("cpu_time_ms", "0"))
+            cpu_ms = self._float(mapped.get("cpu_time_ms", "0")) * cpu_time_scale
             if cpu_ms == 0 and "ipc" in mapped:
                 continue  # skip summary rows
 
@@ -148,6 +185,7 @@ class VTuneParser:
                 gflops=self._opt_float(mapped.get("gflops")),
                 arithmetic_intensity=self._opt_float(mapped.get("arithmetic_intensity")),
                 metadata=dict(row),
+                source_location=mapped.get("source_location"),
             ))
 
         # Back-fill percentages
@@ -173,6 +211,43 @@ class VTuneParser:
             hotspots=sorted(hotspots, key=lambda h: h.cpu_time_ms, reverse=True),
             roofline_points=roofline,
         )
+
+    @staticmethod
+    def _cpu_time_scale(
+        column: str,
+        delimiter: str,
+        metadata_lines: list[str],
+    ) -> float:
+        """Return the multiplier that converts a VTune time column to ms."""
+        normalized = _norm_col(column)
+        unit = re.search(r"\(([^()]*)\)\s*$", normalized)
+        if unit:
+            scale = VTuneParser._time_unit_scale(unit.group(1))
+            if scale is not None:
+                return scale
+
+        for line in metadata_lines:
+            metadata_unit = re.search(
+                r"\b(?:cpu\s*time|time)\s+units?\s*[:=]\s*"
+                r"(ms|msec|milliseconds?|s|sec|secs|seconds?)\b",
+                line,
+                flags=re.IGNORECASE,
+            )
+            if metadata_unit:
+                scale = VTuneParser._time_unit_scale(metadata_unit.group(1))
+                if scale is not None:
+                    return scale
+
+        return 1000.0 if delimiter == "\t" else 1.0
+
+    @staticmethod
+    def _time_unit_scale(unit: str) -> Optional[float]:
+        normalized = unit.strip().lower()
+        if normalized in {"s", "sec", "secs", "second", "seconds"}:
+            return 1000.0
+        if normalized in {"ms", "msec", "millisecond", "milliseconds"}:
+            return 1.0
+        return None
 
     # ── XML ─────────────────────────────────────────────────────────────────
 

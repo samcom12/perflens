@@ -35,6 +35,7 @@ _EXT_LANG: dict[str, str] = {
 _SKIP_DIRS = {
     ".git", ".svn", ".hg", ".github", ".vscode", ".idea",
     "__pycache__", "node_modules", "build", "Build", "BUILD",
+    "build_perflens", "perflens_patches", "vtune_perflens",
     "_build", "cmake-build-debug", "cmake-build-release",
     ".cmake", "CMakeFiles", "dist", "*.egg-info",
     "venv", ".venv", "env", ".env",

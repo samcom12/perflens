@@ -265,6 +265,7 @@ def build_harness(
     flags: list[str],
     link_libs: list[str],
     timeout: int = 60,
+    include_dirs: Optional[list[Path]] = None,
 ) -> Optional[str]:
     """
     Compile *source* together with an auto-generated driver and run it.
@@ -301,7 +302,12 @@ def build_harness(
         binary = tmp / "perflens_harness_bin"
         # Add -I so relative #includes in the kernel source resolve correctly
         # even when the driver is compiled from a temp directory.
-        include_flags = [f"-I{source.parent}", f"-I{source.parent.parent}"]
+        search_dirs = list(dict.fromkeys([
+            source.parent,
+            source.parent.parent,
+            *(include_dirs or []),
+        ]))
+        include_flags = [f"-I{directory}" for directory in search_dirs]
         cmd = [compiler] + flags + include_flags + [str(driver), "-o", str(binary)] + link_libs
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)

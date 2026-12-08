@@ -93,6 +93,176 @@ def _has_reduction(body: str) -> bool:
     return bool(_REDUCTION_OP.search(body))
 
 
+_ARRAY_ACCESS = re.compile(
+    r"\b(?P<array>[A-Za-z_]\w*)\s*\[\s*(?P<index>[^\]]+)\s*\]"
+)
+_ARRAY_ELEMENT_ASSIGNMENT = re.compile(
+    r"\b(?P<array>[A-Za-z_]\w*)\s*\[\s*(?P<index>[^\]]+)\s*\]\s*"
+    r"(?:[+\-*/%&|^]?=(?!=))"
+)
+_STREAM_DECLARATION = re.compile(
+    r"\b(?:(?:std::)?(?:ofstream|ostream|ostringstream|fstream|iostream))"
+    r"\s*(?:[*&]\s*)*(?P<name>[A-Za-z_]\w*)\b"
+)
+_STANDARD_STREAM_OUTPUT = re.compile(
+    r"\b(?:std::)?(?:cout|cerr|clog)\s*<<"
+)
+_C_STREAM_OUTPUT = re.compile(
+    r"\b(?:printf|fprintf|fwrite|fputs|puts|putchar)\s*\("
+)
+_SCALAR_DECLARATION = re.compile(
+    r"\b(?:bool|char|short|int|long|float|double|size_t|auto)"
+    r"\s+(?:[*&]\s*)*(?P<name>[A-Za-z_]\w*)\b"
+)
+_SCALAR_WRITE = re.compile(
+    r"(?:(?:\+\+|--)\s*)?\b(?P<name>[A-Za-z_]\w*)\s*"
+    r"(?:\+\+|--|[+\-*/%&|^]?=(?!=))"
+)
+_SIMPLE_LOOP_EXPR = r"(?:\d+|[A-Za-z_]\w*(?:(?:->|\.)[A-Za-z_]\w*)*)"
+_PROCESS_COUNT_BOUND = re.compile(
+    r"\b(?:m_size|world_size|num_procs|numprocs|nprocs|process_count)\b",
+    re.IGNORECASE,
+)
+_MIN_PARALLEL_WORK = 1024
+
+
+def _has_loop_carried_dependency(body: str, loop_var: str) -> bool:
+    """Reject shifted reads that can carry dependencies across iterations."""
+    for statement in body.split(";"):
+        assignment = _ARRAY_ELEMENT_ASSIGNMENT.search(statement)
+        if assignment is None:
+            continue
+
+        write_index = re.sub(r"\s+", "", assignment.group("index"))
+        if not re.search(rf"\b{re.escape(loop_var)}\b", write_index):
+            continue
+
+        for access in _ARRAY_ACCESS.finditer(statement[assignment.end():]):
+            read_index = re.sub(r"\s+", "", access.group("index"))
+            if read_index != write_index:
+                return True
+    return False
+
+
+def _has_shared_scalar_write(body: str, loop_var: str) -> bool:
+    """Reject writes to scalars that are not declared inside the loop nest."""
+    local_names = {
+        declaration.group("name")
+        for declaration in _SCALAR_DECLARATION.finditer(body)
+    }
+    for write in _SCALAR_WRITE.finditer(body):
+        name = write.group("name")
+        if name == loop_var or name in local_names:
+            continue
+        return True
+    return False
+
+
+def _has_stream_output(source: str, body: str) -> bool:
+    if _STANDARD_STREAM_OUTPUT.search(body) or _C_STREAM_OUTPUT.search(body):
+        return True
+    stream_names = {
+        declaration.group("name")
+        for declaration in _STREAM_DECLARATION.finditer(source)
+    }
+    return any(
+        re.search(rf"\b{re.escape(name)}\s*<<", body)
+        for name in stream_names
+    )
+
+
+def _loop_trip_count(source: str, loop: re.Match) -> tuple[str, int | None, str] | None:
+    """Return a simple loop's work expression, static count, and upper bound."""
+    open_paren = source.find("(", loop.start())
+    if open_paren == -1:
+        return None
+
+    depth = 0
+    close_paren = -1
+    for index in range(open_paren, len(source)):
+        if source[index] == "(":
+            depth += 1
+        elif source[index] == ")":
+            depth -= 1
+            if depth == 0:
+                close_paren = index
+                break
+    if close_paren == -1:
+        return None
+
+    variable = re.escape(loop.group("var"))
+    header = source[open_paren + 1:close_paren]
+    parsed = re.fullmatch(
+        rf"\s*(?:int|long|size_t|uint\w*)\s+{variable}\s*=\s*"
+        rf"(?P<start>{_SIMPLE_LOOP_EXPR})\s*;\s*{variable}\s*<\s*"
+        rf"(?P<end>{_SIMPLE_LOOP_EXPR})\s*;\s*"
+        rf"(?:\+\+\s*{variable}|{variable}\s*\+\+|{variable}\s*\+=\s*1)\s*",
+        header,
+    )
+    if parsed is None:
+        return None
+
+    start = parsed.group("start")
+    end = parsed.group("end")
+    expression = end if start == "0" else f"(({end}) - ({start}))"
+    static_count = None
+    if start.isdecimal() and end.isdecimal():
+        static_count = max(0, int(end) - int(start))
+    return expression, static_count, end
+
+
+def _parallel_work_guard(
+    source: str,
+    outer_loop: tuple[int, re.Match, int, int],
+    all_loops: list[tuple[int, re.Match, int, int]],
+) -> tuple[bool, str | None]:
+    """Skip tiny/process-count loops and guard dynamic work sizes."""
+    outer_start, _outer_match, outer_brace, outer_end = outer_loop
+    candidate_paths: list[tuple[int, str, int | None]] = []
+
+    for start, loop, _brace, _end in all_loops:
+        if start != outer_start and not (outer_brace < start < outer_end):
+            continue
+
+        ancestors = [
+            item for item in all_loops
+            if item[0] == outer_start
+            or item[0] == start
+            or item[2] < start < item[3]
+        ]
+        ancestors.sort(key=lambda item: item[0])
+        parsed_path = [_loop_trip_count(source, ancestor[1]) for ancestor in ancestors]
+        if not parsed_path or any(item is None for item in parsed_path):
+            continue
+        if any(_PROCESS_COUNT_BOUND.search(item[2]) for item in parsed_path if item):
+            return False, None
+
+        if len(parsed_path) == 1:
+            expression = parsed_path[0][0]
+        else:
+            expression = " * ".join(
+                f"({item[0]})" for item in parsed_path if item
+            )
+        static_count = (
+            1
+            if all(item[1] is not None for item in parsed_path if item)
+            else None
+        )
+        if static_count is not None:
+            for item in parsed_path:
+                if item is not None:
+                    static_count *= item[1] or 0
+        candidate_paths.append((len(parsed_path), expression, static_count))
+
+    if not candidate_paths:
+        return False, None
+
+    _, expression, static_count = max(candidate_paths, key=lambda item: item[0])
+    if static_count is not None:
+        return (static_count >= _MIN_PARALLEL_WORK), None
+    return True, f"({expression}) >= {_MIN_PARALLEL_WORK}"
+
+
 def _is_nested_inside(source: str, idx: int, outer_spans: list[tuple[int, int]]) -> bool:
     """True if character offset *idx* falls within any (start,end) outer-loop span."""
     return any(s < idx < e for s, e in outer_spans)
@@ -108,7 +278,9 @@ class OpenMPParallelRule(TransformRule):
       avoid nested-parallelism oversubscription.
     - Loops whose body contains a scalar reduction (sum += ...) are skipped,
       because parallelising them without a reduction clause is a data race.
-      (A future AST-based pass can emit the correct reduction clause instead.)
+    - Loops with output, shared scalar writes, direct same-array dependencies,
+      or too little estimated work are skipped. Dynamic work sizes get an
+      OpenMP ``if`` guard so small inputs stay serial.
     """
 
     supported_languages = {"c", "cpp"}
@@ -134,7 +306,7 @@ class OpenMPParallelRule(TransformRule):
             return False
         if _OMP_PARALLEL_ALREADY.search(ctx.source):
             return False
-        return bool(_OUTER_LOOP.search(ctx.source))
+        return self.apply(ctx) is not None
 
     def apply(self, ctx: RuleContext) -> Optional[tuple[str, list[Patch]]]:
         # Keep direct calls safe too; callers may invoke apply() without applies().
@@ -174,30 +346,45 @@ class OpenMPParallelRule(TransformRule):
             if not is_inner:
                 outermost.append((m, brace, end))
 
-        # 3. Annotate outermost loops that are not reductions.
+        # 3. Annotate only loops with independent work and enough estimated work.
         patches: list[Patch] = []
         insertions: list[tuple[int, str]] = []   # (line_index, text)
 
         for (m, brace, end) in outermost:
             body = source[brace: end + 1]
-            if _has_reduction(body):
-                # Unsafe to parallelise naively — skip (fail safe).
+            if (
+                _has_reduction(body)
+                or _has_loop_carried_dependency(body, m.group("var"))
+                or _has_shared_scalar_write(body, m.group("var"))
+                or _has_stream_output(source, body)
+                or re.search(r"\breturn\b", body)
+            ):
                 continue
+            outer_loop = next(item for item in all_loops if item[1] is m)
+            enough_work, work_guard = _parallel_work_guard(
+                source, outer_loop, all_loops
+            )
+            if not enough_work:
+                continue
+
             lineno = _line_of(source, m)
             indent = m.group("indent")
-            insertions.append((lineno, f"{indent}#pragma omp parallel for schedule(static)"))
+            pragma = f"{indent}#pragma omp parallel for schedule(static)"
+            if work_guard:
+                pragma += f" if({work_guard})"
+            insertions.append((lineno, pragma))
             patches.append(Patch(
                 transform_kind=TransformKind.OPENMP_PARALLELISE,
                 description=f"Add #pragma omp parallel for before outermost loop at line {lineno}",
                 original_snippet=m.group(0).strip(),
-                optimized_snippet=f"{indent}#pragma omp parallel for schedule(static)\n" + m.group(0).strip(),
+                optimized_snippet=f"{pragma}\n" + m.group(0).strip(),
                 start_line=lineno, end_line=lineno,
                 rationale=(
-                    f"Hardware has {ctx.hardware.total_cores} cores. Only the "
-                    "outermost loop of the nest is parallelised; reduction loops "
-                    "are skipped to avoid data races."
+                    "The outermost loop has independent iterations and estimated "
+                    f"work above {_MIN_PARALLEL_WORK}; small dynamic workloads "
+                    "remain serial through an OpenMP if clause."
                 ),
-                expected_speedup=f"up to {min(ctx.hardware.total_cores, 32)}×",
+                expected_speedup="Conditional; benchmark before acceptance",
             ))
 
         if not patches:

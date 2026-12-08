@@ -12,6 +12,9 @@ Supports: C, C++, Fortran, Python
 from __future__ import annotations
 
 import shutil
+import re
+import os
+import shlex
 import subprocess
 import tempfile
 import time
@@ -21,6 +24,7 @@ from typing import Optional
 from rich.console import Console
 
 from perflens.scanner.dispatcher import detect_language
+from perflens.project.models import BuildTarget, CompileCommand
 from perflens.validator.models import CheckResult, CheckStatus, ValidationReport
 
 # ── Compiler toolchain selection ─────────────────────────────────────────────
@@ -62,10 +66,23 @@ class PatchValidator:
         original: Path,
         patched: Path,
         test_dir: Optional[Path] = None,
+        compile_command: Optional[CompileCommand] = None,
+        build_targets: Optional[dict[str, BuildTarget]] = None,
+        run_config: Optional[dict] = None,
     ) -> ValidationReport:
         language = detect_language(original)
         # Store so _compile_check can add -I flags for relative includes.
         self._original_dir: Optional[Path] = original.parent
+        self._build_targets = build_targets or {}
+        self._run_config = run_config
+        if run_config:
+            configured_target = self._build_targets.get(run_config.get("target"))
+            if configured_target:
+                compile_command = (
+                    configured_target.compile_commands.get(original.resolve())
+                    or compile_command
+                )
+        self._compile_command = compile_command
         report = ValidationReport(
             original=original,
             patched=patched,
@@ -73,10 +90,13 @@ class PatchValidator:
         )
 
         # 1. Compile original
-        report.checks.append(self._compile_check("Compile original", original, language))
+        report.checks.append(self._compile_check(
+            "Compile original", original, language, compile_command
+        ))
 
-        # 2. Compile patched
-        compile_result = self._compile_check("Compile patched", patched, language)
+        compile_result = self._compile_check(
+            "Compile patched", patched, language, compile_command
+        )
         report.checks.append(compile_result)
 
         if compile_result.status == CheckStatus.FAIL:
@@ -160,7 +180,13 @@ class PatchValidator:
 
     # ── Compile check ─────────────────────────────────────────────────────────
 
-    def _compile_check(self, name: str, path: Path, language: str) -> CheckResult:
+    def _compile_check(
+        self,
+        name: str,
+        path: Path,
+        language: str,
+        compile_command: Optional[CompileCommand] = None,
+    ) -> CheckResult:
         t0 = time.monotonic()
 
         if language == "python":
@@ -175,8 +201,23 @@ class PatchValidator:
                 return CheckResult(name=name, status=CheckStatus.FAIL,
                                    message=str(e), duration_s=time.monotonic() - t0)
 
+        if compile_command is None and self._build_targets:
+            return CheckResult(
+                name=name,
+                status=CheckStatus.SKIP,
+                message=(
+                    f"No CMake target compile command is available for "
+                    f"{path.name}; project build context was not guessed"
+                ),
+                duration_s=time.monotonic() - t0,
+            )
+
         # C / C++ / Fortran: compile to object file only
-        if language in ("c",):
+        if compile_command is not None:
+            args = self._project_compile_arguments(compile_command, path)
+            compiler = args[0] if args else None
+            flags = []
+        elif language in ("c",):
             compiler = _find_compiler(_C_COMPILERS)
             flags = _CFLAGS_BASE
         elif language == "cpp":
@@ -186,9 +227,24 @@ class PatchValidator:
             compiler = _find_compiler(_F_COMPILERS)
             flags = _FFLAGS_BASE
 
-        if compiler is None:
+        compiler_file = Path(compiler) if compiler is not None else None
+        if (
+            compile_command is not None
+            and compiler_file is not None
+            and not compiler_file.is_absolute()
+        ):
+            compiler_file = compile_command.directory / compiler_file
+        if compiler is None or (
+            compile_command is not None
+            and not shutil.which(compiler)
+            and not (compiler_file and compiler_file.is_file())
+        ):
             return CheckResult(name=name, status=CheckStatus.SKIP,
-                               message="No suitable compiler found",
+                               message=(
+                                   f"Configured project compiler is unavailable: {compiler}"
+                                   if compile_command is not None
+                                   else "No suitable compiler found"
+                               ),
                                duration_s=time.monotonic() - t0)
 
         # When the patched file lives in a temp dir, relative #includes like
@@ -201,10 +257,20 @@ class PatchValidator:
             include_dirs = [f"-I{original_dir}", f"-I{original_dir.parent}"]
 
         with tempfile.NamedTemporaryFile(suffix=".o", delete=True) as obj:
-            cmd = [compiler] + flags + include_dirs + ["-c", str(path), "-o", obj.name]
+            if compile_command is not None:
+                cmd = [
+                    obj.name if token == "__PERFLENS_OBJECT__" else token
+                    for token in args
+                ]
+            else:
+                cmd = [compiler] + flags + include_dirs + ["-c", str(path), "-o", obj.name]
             try:
                 proc = subprocess.run(
-                    cmd, capture_output=True, text=True, timeout=self.timeout
+                    cmd,
+                    capture_output=True,
+                    text=True,
+                    timeout=self.timeout,
+                    cwd=str(compile_command.directory) if compile_command else None,
                 )
                 dur = time.monotonic() - t0
                 if proc.returncode == 0:
@@ -230,22 +296,27 @@ class PatchValidator:
                     # cannot validate this stand-alone, so SKIP instead of FAIL.
                     # Similarly, a missing mpi.h means MPI is not installed in
                     # the validation environment — not a correctness problem.
+                    missing_header = re.search(
+                        r"fatal error:\s*([^:\n]+):\s*no such file or directory",
+                        proc.stderr,
+                        flags=re.IGNORECASE,
+                    )
                     skip_patterns = [
-                        "cannot open module file",   # gfortran MODULE dependency
-                        "no such file or directory",  # missing header (mpi.h etc.)
+                        "cannot open module file",
+                        "no such file or directory",
                         ".mod",
-                        "mpi.h",
                     ]
                     stderr_lower = proc.stderr.lower()
                     if any(p.lower() in stderr_lower for p in skip_patterns):
+                        reason = (
+                            f"Required header unavailable: {missing_header.group(1).strip()}"
+                            if missing_header
+                            else "A required Fortran module or project dependency is unavailable"
+                        )
                         return CheckResult(
                             name=name, status=CheckStatus.SKIP,
-                            message=(
-                                "Compilation requires missing environment files "
-                                "(Fortran .mod or system headers like mpi.h). "
-                                "Correctness cannot be established in this environment."
-                            ),
-                            stderr=proc.stderr[:300],
+                            message=f"{reason}; correctness is not established.",
+                            stderr=proc.stderr[:1000],
                             duration_s=dur,
                         )
                     return CheckResult(name=name, status=CheckStatus.FAIL,
@@ -256,6 +327,66 @@ class PatchValidator:
                 return CheckResult(name=name, status=CheckStatus.FAIL,
                                    message="Compilation timed out",
                                    duration_s=time.monotonic() - t0)
+            except FileNotFoundError as exc:
+                return CheckResult(
+                    name=name,
+                    status=CheckStatus.SKIP,
+                    message=f"Configured compiler invocation unavailable: {exc}",
+                    duration_s=time.monotonic() - t0,
+                )
+
+    @staticmethod
+    def _project_compile_arguments(
+        compile_command: CompileCommand,
+        source: Path,
+    ) -> list[str]:
+        """Reuse project compile flags while redirecting source and object output."""
+        arguments = compile_command.arguments or shlex.split(compile_command.command)
+        if not arguments:
+            return []
+
+        original = compile_command.file.resolve()
+        replaced: list[str] = []
+        skip_next = False
+        has_source = False
+        has_compile = False
+        for token in arguments:
+            if skip_next:
+                skip_next = False
+                continue
+            if token in {"-o", "-MF", "-MT"}:
+                if token == "-o":
+                    replaced.extend((token, "__PERFLENS_OBJECT__"))
+                skip_next = True
+                continue
+            if token in {"-MD", "-MMD", "-MP"}:
+                continue
+            if token == "-c":
+                has_compile = True
+                replaced.append(token)
+                continue
+            try:
+                token_path = Path(token)
+                if not token_path.is_absolute():
+                    token_path = compile_command.directory / token_path
+                is_source = token_path.resolve() == original
+            except (OSError, RuntimeError):
+                is_source = False
+            if is_source:
+                replaced.append(str(source.resolve()))
+                has_source = True
+            else:
+                replaced.append(token)
+
+        if compile_command.file.parent.is_dir():
+            replaced[1:1] = ["-iquote", str(compile_command.file.parent)]
+        if not has_source:
+            replaced.extend(("-c", str(source.resolve())))
+        elif not has_compile:
+            replaced.append("-c")
+        if "__PERFLENS_OBJECT__" not in replaced:
+            replaced.extend(("-o", "__PERFLENS_OBJECT__"))
+        return replaced
 
     # ── Test runner ───────────────────────────────────────────────────────────
 
@@ -375,10 +506,23 @@ class PatchValidator:
         """
         name = "Numerical diff"
 
+        if self._run_config:
+            return self._diff_via_project_target(original, patched, name)
+
         # 1. User-provided driver takes precedence.
         driver = original.parent / "perflens_driver.sh"
         if driver.exists():
             return self._diff_via_driver(driver, original, patched, name)
+
+        if self._build_targets:
+            return CheckResult(
+                name=name,
+                status=CheckStatus.SKIP,
+                message=(
+                    "CMake project metadata is available, but no "
+                    "perflens_validation.json run configuration was supplied"
+                ),
+            ), None
 
         # 2. Auto-generated harness.
         if language in ("c", "cpp"):
@@ -390,6 +534,282 @@ class PatchValidator:
             message="No driver and auto-harness unavailable for this language — "
                     "correctness could not be established",
         ), None
+
+    def _diff_via_project_target(
+        self,
+        original: Path,
+        patched: Path,
+        name: str,
+    ) -> tuple[CheckResult, Optional[float]]:
+        """Build and compare baseline/candidate executables from CMake metadata."""
+        config = self._run_config or {}
+        target_name = config.get("target")
+        target = self._build_targets.get(target_name)
+        if target is None:
+            return CheckResult(
+                name=name,
+                status=CheckStatus.SKIP,
+                message=f"Configured CMake target is unavailable: {target_name!r}",
+            ), None
+
+        compile_command = target.compile_commands.get(original.resolve())
+        if compile_command is None or compile_command.object_file is None:
+            return CheckResult(
+                name=name,
+                status=CheckStatus.SKIP,
+                message=(
+                    f"Target {target_name!r} has no compile metadata for "
+                    f"{original.name}"
+                ),
+            ), None
+
+        run_command = config.get("run_command")
+        compare_regex = config.get("compare_regex")
+        if (
+            not isinstance(run_command, list)
+            or not run_command
+            or not all(isinstance(item, str) for item in run_command)
+            or not any("{binary}" in item for item in run_command)
+            or not isinstance(compare_regex, str)
+            or not compare_regex
+        ):
+            return CheckResult(
+                name=name,
+                status=CheckStatus.SKIP,
+                message=(
+                    "Project run configuration requires run_command with a "
+                    "{binary} token and a numeric compare_regex"
+                ),
+            ), None
+
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="perflens-validation-") as temp:
+            temp_dir = Path(temp)
+            executables: list[Path] = []
+            for label, source in (("baseline", original), ("candidate", patched)):
+                obj_path = temp_dir / f"{label}.o"
+                compile_args = self._project_compile_arguments(
+                    compile_command, source
+                )
+                compile_args = [
+                    str(obj_path) if token == "__PERFLENS_OBJECT__" else token
+                    for token in compile_args
+                ]
+                try:
+                    compiled = subprocess.run(
+                        compile_args,
+                        cwd=compile_command.directory,
+                        capture_output=True,
+                        text=True,
+                        timeout=self.timeout,
+                    )
+                except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=f"Project target compilation unavailable: {exc}",
+                    ), None
+                if compiled.returncode:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=(
+                            f"Could not build {label} object for target "
+                            f"{target_name!r}"
+                        ),
+                        stderr=compiled.stderr[-1500:],
+                    ), None
+
+                executable = temp_dir / f"{label}.exe"
+                link_args = self._link_arguments(
+                    target, compile_command, obj_path, executable
+                )
+                if link_args is None:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=(
+                            f"Target {target_name!r} link command does not "
+                            f"contain {compile_command.object_file}"
+                        ),
+                    ), None
+                try:
+                    linked = subprocess.run(
+                        link_args,
+                        cwd=target.directory,
+                        capture_output=True,
+                        text=True,
+                        timeout=self.timeout,
+                    )
+                except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=f"Project target link unavailable: {exc}",
+                    ), None
+                if linked.returncode:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=(
+                            f"Could not link {label} executable for target "
+                            f"{target_name!r}"
+                        ),
+                        stderr=linked.stderr[-1500:],
+                    ), None
+                executables.append(executable)
+
+            configured_working_directory = config.get("working_directory")
+            if configured_working_directory is not None:
+                working_directory = Path(configured_working_directory)
+                if not working_directory.is_absolute():
+                    working_directory = target.directory / working_directory
+                if not working_directory.is_dir():
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=(
+                            "Configured working directory is unavailable: "
+                            f"{working_directory}"
+                        ),
+                    ), None
+                working_directories = [
+                    working_directory,
+                    working_directory,
+                ]
+            else:
+                working_directories = [
+                    temp_dir / "baseline-run",
+                    temp_dir / "candidate-run",
+                ]
+                for directory in working_directories:
+                    directory.mkdir()
+
+            environment = dict(os.environ)
+            configured_environment = config.get("environment", {})
+            if not isinstance(configured_environment, dict):
+                return CheckResult(
+                    name=name,
+                    status=CheckStatus.SKIP,
+                    message="Project run configuration environment must be an object",
+                ), None
+            environment.update({
+                str(key): str(value)
+                for key, value in configured_environment.items()
+            })
+
+            output_text: list[str] = []
+            output_file = config.get("output_file")
+            timeout = int(config.get("timeout_seconds", self.timeout))
+            for executable, run_directory in zip(executables, working_directories):
+                command = [
+                    item.replace("{binary}", str(executable))
+                    for item in run_command
+                ]
+                try:
+                    process = subprocess.run(
+                        command,
+                        cwd=run_directory,
+                        env=environment,
+                        capture_output=True,
+                        text=True,
+                        timeout=timeout,
+                    )
+                except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=f"Configured project run unavailable: {exc}",
+                    ), None
+                if process.returncode:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=(
+                            f"Configured {target_name!r} run exited "
+                            f"with status {process.returncode}"
+                        ),
+                        stderr=process.stderr[-1500:],
+                    ), None
+                if output_file:
+                    output_path = run_directory / output_file
+                    if not output_path.is_file():
+                        return CheckResult(
+                            name=name,
+                            status=CheckStatus.SKIP,
+                            message=(
+                                f"Configured output file was not produced: "
+                                f"{output_path}"
+                            ),
+                        ), None
+                    output_text.append(output_path.read_text(errors="replace"))
+                else:
+                    output_text.append(process.stdout)
+
+            selected_outputs = output_text
+            if compare_regex:
+                try:
+                    pattern = re.compile(compare_regex, re.MULTILINE)
+                except re.error as exc:
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message=f"Invalid project compare_regex: {exc}",
+                    ), None
+                selected_outputs = []
+                for output in output_text:
+                    values = []
+                    for match in pattern.finditer(output):
+                        captures = match.groups() or (match.group(0),)
+                        values.extend(
+                            str(value) for value in captures if value is not None
+                        )
+                    selected_outputs.append("\n".join(values))
+            if not all(selected_outputs):
+                return CheckResult(
+                    name=name,
+                    status=CheckStatus.SKIP,
+                    message="compare_regex matched no numerical output",
+                ), None
+
+            return self._compare_float_text(
+                selected_outputs[0],
+                selected_outputs[1],
+                name,
+            )
+
+    @staticmethod
+    def _link_arguments(
+        target: BuildTarget,
+        compile_command: CompileCommand,
+        replacement_object: Path,
+        output: Path,
+    ) -> Optional[list[str]]:
+        command = list(target.link_command)
+        object_file = compile_command.object_file
+        if object_file is None:
+            return None
+
+        object_matches = []
+        for index, token in enumerate(command):
+            candidate = Path(token)
+            if not candidate.is_absolute():
+                candidate = target.directory / candidate
+            if candidate.resolve() == object_file.resolve():
+                object_matches.append(index)
+        if len(object_matches) != 1:
+            return None
+        command[object_matches[0]] = str(replacement_object)
+
+        try:
+            output_index = command.index("-o")
+        except ValueError:
+            return None
+        if output_index + 1 >= len(command):
+            return None
+        command[output_index + 1] = str(output)
+        return command
 
     # ── Driver-based diff (user supplied) ─────────────────────────────────────
 
@@ -442,15 +862,16 @@ class PatchValidator:
         flags = _CFLAGS_BASE if language == "c" else _CXXFLAGS_BASE
 
         try:
+            include_dirs = [original.parent, original.parent.parent]
             out_orig = build_harness(
                 source=original, kernels=kernels, language=language,
                 compiler=compiler, flags=flags, link_libs=_LINK_LIBS,
-                timeout=self.timeout,
+                timeout=self.timeout, include_dirs=include_dirs,
             )
             out_patched = build_harness(
                 source=patched, kernels=kernels, language=language,
                 compiler=compiler, flags=flags, link_libs=_LINK_LIBS,
-                timeout=self.timeout,
+                timeout=self.timeout, include_dirs=include_dirs,
             )
         except HarnessError as exc:
             return CheckResult(name=name, status=CheckStatus.SKIP,

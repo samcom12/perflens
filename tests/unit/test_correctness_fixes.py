@@ -91,6 +91,140 @@ class TestBug1_OpenMPParallel:
         cnt = res[0].count("#pragma omp parallel for") if res else 0
         assert cnt == 0
 
+    def test_loop_with_return_is_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            int write_values(double *a, int n) {
+                for (int i = 0; i < n; i++) {
+                    if (a[i] < 0.0) return -1;
+                    a[i] = 1.0;
+                }
+                return 0;
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is None
+
+    def test_same_array_loop_carried_dependency_is_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            void recurrence(double *a, int n) {
+                for (int i = 1; i < n; i++) {
+                    a[i] = a[i - 1] * 1.000001 + 0.5;
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is None
+
+    def test_forward_loop_carried_dependency_is_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            void recurrence(double *a, int n) {
+                for (int i = 0; i < n - 1; ++i) {
+                    a[i + 1] = a[i] * 2.0;
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is None
+
+    def test_shifted_cross_array_access_is_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            void copy_shifted(double *out, double *in, int n) {
+                for (int i = 1; i < n; ++i) {
+                    out[i] = in[i - 1];
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is None
+
+    def test_shared_scalar_write_is_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            void copy_last(double *a, double *out, int n) {
+                double last = 0.0;
+                for (int i = 0; i < n; ++i) {
+                    last = a[i];
+                    out[i] = last;
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is None
+
+    def test_stream_output_loops_are_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            #include <fstream>
+            #include <iostream>
+            using namespace std;
+            void printMatrix(int n, double *a) {
+                for (int i = 0; i < n; ++i) {
+                    cout << a[i] << endl;
+                }
+            }
+            void write_values(int n, double *a) {
+                ofstream vOut("output.txt");
+                for (int i = 0; i < n; ++i) {
+                    vOut << a[i] << endl;
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is None
+
+    def test_small_and_process_count_loops_are_not_parallelised(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        small_loop = textwrap.dedent("""\
+            void initialize(double *a) {
+                for (int i = 0; i < 16; ++i) {
+                    a[i] = 0.0;
+                }
+            }
+        """)
+        mpi_loop = textwrap.dedent("""\
+            void counts(int *sendcounts, int *recvcounts, MPI_Info *mpi_info) {
+                for (int i = 0; i < mpi_info->m_size; ++i) {
+                    sendcounts[i] = i;
+                    recvcounts[i] = i;
+                }
+            }
+        """)
+        rule = OpenMPParallelRule()
+        assert rule.apply(_ctx(small_loop, "cpp", cpu_hw)) is None
+        assert rule.apply(_ctx(mpi_loop, "cpp", cpu_hw)) is None
+
+    def test_dynamic_workload_gets_an_openmp_threshold_guard(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            void scale(double *a, int n) {
+                for (int i = 0; i < n; ++i) {
+                    a[i] *= 2.0;
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is not None
+        assert "#pragma omp parallel for schedule(static) if((n) >= 1024)" in res[0]
+
+    def test_nested_loop_guard_estimates_total_work(self, cpu_hw):
+        from perflens.optimizer.rules.c_rules import OpenMPParallelRule
+        src = textwrap.dedent("""\
+            void scale(double *a, int Nx, int Ny) {
+                for (int i = 0; i < Nx; ++i) {
+                    for (int j = 0; j < Ny; ++j) {
+                        a[i * Ny + j] *= 2.0;
+                    }
+                }
+            }
+        """)
+        res = OpenMPParallelRule().apply(_ctx(src, "c", cpu_hw))
+        assert res is not None
+        assert "if(((Nx) * (Ny)) >= 1024)" in res[0]
+
 
 # ── Bug 2: division hoist must compile and only hoist invariant scalars ────────
 

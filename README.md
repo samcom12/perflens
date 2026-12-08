@@ -86,6 +86,35 @@ The project pipeline runs 7 steps automatically:
 
 Files are prioritized by a combined score: `60% hotspot CPU% + 25% compiler missed vectorizations + 15% scanner severity`.
 
+For CMake projects, validation reuses compiler arguments and include paths from
+`compile_commands.json` or an existing CMake build tree. Compilation alone does
+not establish numerical correctness. To compare built baseline and candidate
+executables, add a `perflens_validation.json` file to the project root:
+
+```json
+{
+  "target": "solver",
+  "run_command": ["{binary}", "--input", "input.dat"],
+  "compare_regex": "Checksum:\\s*([-+0-9.eE]+)",
+  "working_directory": "build/perflens_validation_runs",
+  "timeout_seconds": 120,
+  "environment": {}
+}
+```
+
+`target` must be a CMake target whose source list includes the file being
+validated. `run_command` is an argument array (not a shell string) and must
+contain `{binary}`. Either set `compare_regex` to capture deterministic numeric
+result(s), or set `output_file` to a relative file produced by the executable;
+when both are set, the regex selects numeric values from that file. Do not
+capture timing output. If `working_directory` is omitted, each executable runs
+in a separate temporary directory; otherwise the configured directory must
+exist and should be isolated from valuable outputs. Both runs receive identical
+arguments, environment, working directory, and tolerance. Set the tolerance
+with `perflens project optimize ... --tol 1e-6`. Without a reliable test or
+numerical comparison, a behavior-changing patch remains **UNVERIFIED** and is
+not counted as an accepted optimization.
+
 ## Single-File Optimization — No API Key Needed
 
 

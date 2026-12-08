@@ -469,6 +469,8 @@ def project_optimize(
     top_n:     int  = typer.Option(10, "--top-n",
         help="Number of hotspot files to prioritise"),
     validate:  bool = typer.Option(True, "--validate/--no-validate"),
+    tolerance: float = typer.Option(1e-6, "--tol",
+        help="Numerical validation tolerance"),
     apply:     bool = typer.Option(False, "--apply",
         help="Copy patches back into source tree after validation"),
     dry_run:   bool = typer.Option(False, "--dry-run"),
@@ -501,6 +503,7 @@ def project_optimize(
         profile_report=profile_report,
         top_hotspot_n=top_n,
         validate=validate,
+        tolerance=tolerance,
         apply_patches=apply,
         dry_run=dry_run,
         console=console,
@@ -511,7 +514,10 @@ def project_optimize(
         compat_key=compat_key,
     )
     result = pipeline.run()
-    raise typer.Exit(0 if result.success else 1)
+    dry_run_succeeded = (
+        dry_run and result.error is None and result.plan is not None
+    )
+    raise typer.Exit(0 if result.success or dry_run_succeeded else 1)
 
 
 @project_app.command("status")

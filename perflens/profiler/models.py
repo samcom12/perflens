@@ -28,9 +28,15 @@ class Hotspot:
     gflops: Optional[float]    # measured GFLOP/s for this region
     arithmetic_intensity: Optional[float]  # FLOP/byte for roofline
     metadata: dict[str, Any] = field(default_factory=dict)
+    source_location: Optional[str] = None
 
     def to_dict(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if not k.startswith("_")}
+        return {
+            k: v
+            for k, v in self.__dict__.items()
+            if not k.startswith("_")
+            and (k != "source_location" or v is not None)
+        }
 
 
 @dataclass
@@ -53,12 +59,13 @@ class ProfileData:
     hotspots: list[Hotspot] = field(default_factory=list)
     roofline_points: list[RooflinePoint] = field(default_factory=list)
     raw_metadata: dict[str, Any] = field(default_factory=dict)
+    unresolved_hotspots: list[Hotspot] = field(default_factory=list)
 
     def top_hotspots(self, n: int = 10) -> list[Hotspot]:
         return sorted(self.hotspots, key=lambda h: h.cpu_time_pct, reverse=True)[:n]
 
     def to_dict(self) -> dict:
-        return {
+        data = {
             "tool": self.tool,
             "source": str(self.source) if self.source else None,
             "report_path": str(self.report_path) if self.report_path else None,
@@ -67,11 +74,21 @@ class ProfileData:
             "roofline_points": [r.__dict__ for r in self.roofline_points],
             "raw_metadata": self.raw_metadata,
         }
+        if self.unresolved_hotspots:
+            data["unresolved_hotspots"] = [
+                hotspot.to_dict() for hotspot in self.unresolved_hotspots
+            ]
+        return data
 
     def print_summary(self, console: Console, top_n: int = 10) -> None:
         console.print(f"\n[bold]Profile Summary[/bold] ({self.tool.upper()})")
         console.print(f"  Total time: [cyan]{self.total_time_ms:.1f} ms[/cyan]")
         console.print(f"  Hotspots:   {len(self.hotspots)}")
+        if self.unresolved_hotspots:
+            console.print(
+                f"  Unresolved: {len(self.unresolved_hotspots)} "
+                "(source attribution unavailable)"
+            )
 
         if not self.hotspots:
             console.print("[dim]  No hotspot data available.[/dim]")

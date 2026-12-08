@@ -162,6 +162,45 @@ def test_c_compile_pass(tmp_path):
         assert compile_check.status in (CheckStatus.PASS, CheckStatus.WARNING)
 
 
+def test_numerical_harness_uses_original_header_paths(tmp_path):
+    import shutil
+
+    if not any(shutil.which(name) for name in ("gcc", "clang", "icx", "nvc")):
+        pytest.skip("No C compiler available")
+
+    source_dir = tmp_path / "source"
+    candidate_dir = tmp_path / "patches" / "src"
+    source_dir.mkdir()
+    candidate_dir.mkdir(parents=True)
+
+    (source_dir / "scale.h").write_text("#define SCALE 2.0\n")
+    original = _write(
+        source_dir,
+        "solver.c",
+        '#include "scale.h"\n'
+        "void scale_values(double *a, const double *b, int n) {\n"
+        "    for (int i = 0; i < n; i++) a[i] += SCALE * b[i];\n"
+        "}\n",
+    )
+    patched = _write(
+        candidate_dir,
+        "solver.c",
+        '#include "scale.h"\n'
+        "void scale_values(double *a, const double *b, int n) {\n"
+        "    for (int i = 0; i < n; i++) a[i] = a[i] + SCALE * b[i];\n"
+        "}\n",
+    )
+
+    report = PatchValidator().validate(original, patched)
+
+    numerical = next(
+        check for check in report.checks
+        if check.name == "Numerical diff"
+    )
+    assert numerical.status == CheckStatus.PASS
+    assert report.passed
+
+
 def test_c_compile_fail(tmp_path):
     orig    = _write(tmp_path, "orig.c", GOOD_C)
     patched = _write(tmp_path, "bad.c", BAD_C)
@@ -198,3 +237,298 @@ def test_report_fails_when_any_fail():
         CheckResult("Test suite",      CheckStatus.SKIP),
     ]
     assert r.passed is False
+
+
+def test_project_compile_command_supplies_required_definitions_and_includes(
+    tmp_path,
+):
+    import shutil
+
+    from perflens.project.models import CompileCommand
+
+    compiler = shutil.which("g++")
+    if not compiler:
+        pytest.skip("No C++ compiler available")
+
+    root = tmp_path / "project"
+    include_dir = root / "include"
+    include_dir.mkdir(parents=True)
+    (root / "patches").mkdir()
+    (include_dir / "project_value.h").write_text("#define PROJECT_VALUE 4\n")
+    (root / "private.h").write_text("#define PRIVATE_VALUE 5\n")
+    original = _write(
+        root,
+        "solver.cpp",
+        '#include "project_value.h"\n#include "private.h"\n'
+        "int solve() { return PROJECT_VALUE + TARGET_VALUE + PRIVATE_VALUE; }\n",
+    )
+    patched = _write(
+        root / "patches",
+        "solver.cpp",
+        '#include "project_value.h"\n#include "private.h"\n'
+        "int solve() { return PROJECT_VALUE + TARGET_VALUE + PRIVATE_VALUE; }\n",
+    )
+    compile_command = CompileCommand(
+        file=original.resolve(),
+        directory=root.resolve(),
+        command="",
+        arguments=[
+            compiler,
+            "-DTARGET_VALUE=3",
+            f"-I{include_dir}",
+            "-fopenmp",
+            "-c",
+            "solver.cpp",
+            "-o",
+            "solver.o",
+        ],
+    )
+
+    report = PatchValidator().validate(
+        original,
+        patched,
+        compile_command=compile_command,
+    )
+    compile_check = next(
+        check for check in report.checks
+        if check.name == "Compile patched"
+    )
+
+    assert compile_check.status == CheckStatus.PASS
+
+
+def test_project_compile_reports_missing_dependency_without_claiming_pass(
+    tmp_path,
+):
+    import shutil
+
+    from perflens.project.models import CompileCommand
+
+    compiler = shutil.which("g++")
+    if not compiler:
+        pytest.skip("No C++ compiler available")
+
+    root = tmp_path / "project"
+    root.mkdir()
+    (root / "patches").mkdir()
+    source = _write(
+        root,
+        "solver.cpp",
+        "#include <perflens_missing_dependency.hpp>\n"
+        "int solve() { return 1; }\n",
+    )
+    patched = _write(
+        root / "patches",
+        "solver.cpp",
+        source.read_text(),
+    )
+    compile_command = CompileCommand(
+        file=source.resolve(),
+        directory=root.resolve(),
+        command="",
+        arguments=[
+            compiler, "-c", str(source.resolve()), "-o",
+            str(root / "solver.o"),
+        ],
+    )
+
+    report = PatchValidator().validate(
+        source,
+        patched,
+        compile_command=compile_command,
+    )
+    compile_check = next(
+        check for check in report.checks
+        if check.name == "Compile patched"
+    )
+
+    assert compile_check.status == CheckStatus.SKIP
+    assert "perflens_missing_dependency.hpp" in compile_check.message
+    assert not report.passed
+
+
+def test_cmake_target_run_compares_baseline_and_candidate(tmp_path):
+    import shutil
+
+    from perflens.project.models import BuildTarget, CompileCommand
+
+    compiler = shutil.which("g++")
+    if not compiler:
+        pytest.skip("No C++ compiler available")
+
+    root = tmp_path / "project"
+    build_dir = root / "build"
+    build_dir.mkdir(parents=True)
+    (root / "patches").mkdir()
+    original = _write(
+        root,
+        "main.cpp",
+        '#include <fstream>\n'
+        'int main() { std::ofstream out("result.txt"); out << "result=" << 2.0; }\n',
+    )
+    patched = _write(
+        root / "patches",
+        "main.cpp",
+        '#include <fstream>\n'
+        'int main() { std::ofstream out("result.txt"); out << "result=" << (1.0 + 1.0); }\n',
+    )
+    object_name = "CMakeFiles/app.dir/main.cpp.o"
+    compile_command = CompileCommand(
+        file=original.resolve(),
+        directory=root.resolve(),
+        command="",
+        arguments=[
+            compiler,
+            "-std=c++17",
+            "-c",
+            str(original.resolve()),
+            "-o",
+            str((build_dir / object_name).resolve()),
+        ],
+        target="app",
+        object_file=(build_dir / object_name).resolve(),
+    )
+    target = BuildTarget(
+        name="app",
+        directory=build_dir,
+        link_command=[
+            compiler,
+            object_name,
+            "-o",
+            "app",
+        ],
+        compile_commands={original.resolve(): compile_command},
+    )
+
+    report = PatchValidator().validate(
+        original,
+        patched,
+        compile_command=compile_command,
+        build_targets={"app": target},
+        run_config={
+            "target": "app",
+            "run_command": ["{binary}"],
+            "compare_regex": r"result=([-+]?\d+(?:\.\d+)?)",
+            "output_file": "result.txt",
+        },
+    )
+    numerical = next(
+        check for check in report.checks
+        if check.name == "Numerical diff"
+    )
+
+    assert numerical.status == CheckStatus.PASS
+    assert report.correctness_verified
+    assert report.passed
+
+
+def test_cmake_target_run_rejects_numerical_regression(tmp_path):
+    import shutil
+
+    from perflens.project.models import BuildTarget, CompileCommand
+
+    compiler = shutil.which("g++")
+    if not compiler:
+        pytest.skip("No C++ compiler available")
+
+    root = tmp_path / "project"
+    build_dir = root / "build"
+    build_dir.mkdir(parents=True)
+    (root / "patches").mkdir()
+    original = _write(
+        root,
+        "main.cpp",
+        '#include <iostream>\n'
+        'int main() { std::cout << "result=" << 2.0 << "\\n"; }\n',
+    )
+    patched = _write(
+        root / "patches",
+        "main.cpp",
+        '#include <iostream>\n'
+        'int main() { std::cout << "result=" << 4.0 << "\\n"; }\n',
+    )
+    object_name = "CMakeFiles/app.dir/main.cpp.o"
+    compile_command = CompileCommand(
+        file=original.resolve(),
+        directory=root.resolve(),
+        command="",
+        arguments=[
+            compiler, "-std=c++17", "-c", str(original.resolve()),
+            "-o", str((build_dir / object_name).resolve()),
+        ],
+        target="app",
+        object_file=(build_dir / object_name).resolve(),
+    )
+    target = BuildTarget(
+        name="app",
+        directory=build_dir,
+        link_command=[compiler, object_name, "-o", "app"],
+        compile_commands={original.resolve(): compile_command},
+    )
+
+    report = PatchValidator().validate(
+        original,
+        patched,
+        compile_command=compile_command,
+        build_targets={"app": target},
+        run_config={
+            "target": "app",
+            "run_command": ["{binary}"],
+            "compare_regex": r"result=([-+]?\d+(?:\.\d+)?)",
+            "working_directory": build_dir,
+        },
+    )
+    numerical = next(
+        check for check in report.checks
+        if check.name == "Numerical diff"
+    )
+
+    assert numerical.status == CheckStatus.FAIL
+    assert not report.correctness_verified
+    assert not report.passed
+
+
+def test_cmake_project_without_run_configuration_is_unverified(tmp_path):
+    import shutil
+
+    from perflens.project.models import BuildTarget, CompileCommand
+
+    compiler = shutil.which("g++")
+    if not compiler:
+        pytest.skip("No C++ compiler available")
+
+    root = tmp_path / "project"
+    build_dir = root / "build"
+    build_dir.mkdir(parents=True)
+    (root / "patches").mkdir()
+    original = _write(root, "kernel.cpp", "int solve() { return 1; }\n")
+    patched = _write(root / "patches", "kernel.cpp", "int solve() { return 2; }\n")
+    object_name = "CMakeFiles/solver.dir/kernel.cpp.o"
+    compile_command = CompileCommand(
+        file=original.resolve(),
+        directory=root.resolve(),
+        command="",
+        arguments=[
+            compiler, "-c", str(original.resolve()), "-o",
+            str((build_dir / object_name).resolve()),
+        ],
+        target="solver",
+        object_file=(build_dir / object_name).resolve(),
+    )
+    target = BuildTarget(
+        name="solver",
+        directory=build_dir,
+        link_command=[compiler, object_name, "-o", "solver"],
+        compile_commands={original.resolve(): compile_command},
+    )
+
+    report = PatchValidator().validate(
+        original,
+        patched,
+        compile_command=compile_command,
+        build_targets={"solver": target},
+    )
+
+    assert report.verdict == "unverified"
+    assert report.correctness_verified is False
+    assert report.passed is False

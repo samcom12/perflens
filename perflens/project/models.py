@@ -45,6 +45,19 @@ class CompileCommand:
     directory: Path
     command:   str
     arguments: list[str] = field(default_factory=list)
+    target: Optional[str] = None
+    object_file: Optional[Path] = None
+    link_command: list[str] = field(default_factory=list)
+    link_directory: Optional[Path] = None
+
+
+@dataclass
+class BuildTarget:
+    """Build metadata needed to relink one CMake target for validation."""
+    name: str
+    directory: Path
+    link_command: list[str]
+    compile_commands: dict[Path, CompileCommand] = field(default_factory=dict)
 
     @property
     def compiler(self) -> str:
@@ -141,6 +154,7 @@ class ProjectGraph:
     # Build metadata
     build_flags:  list[str] = field(default_factory=list)
     cmake_options: dict[str, str] = field(default_factory=dict)
+    build_targets: dict[str, BuildTarget] = field(default_factory=dict)
 
     @property
     def source_files(self) -> list[SourceFile]:
@@ -280,12 +294,24 @@ class ProjectOptimizationResult:
     files_validated:   int = 0
     files_failed:      int = 0
     total_patches:     int = 0
+    patches_retained:  int = 0
     total_duration_s:  float = 0.0
     error:             Optional[str] = None
+    files_unverified:  int = 0
+    patch_dir:         Optional[Path] = None
+    patch_files:       list[Path] = field(default_factory=list)
+    patches_passed_validation: int = 0
+    patches_rejected:  int = 0
+    patches_unverified: int = 0
 
     @property
     def success(self) -> bool:
-        return self.error is None and self.files_optimized > 0
+        return (
+            self.error is None
+            and self.files_optimized > 0
+            and self.files_failed == 0
+            and self.files_unverified == 0
+        )
 
     def print_summary(self, console: Console) -> None:
         from rich.rule import Rule
@@ -296,5 +322,17 @@ class ProjectOptimizationResult:
         console.print(f"  Files optimized : [green]{self.files_optimized}[/green]")
         console.print(f"  Files validated : {self.files_validated}")
         console.print(f"  Files failed    : [red]{self.files_failed}[/red]")
-        console.print(f"  Total patches   : {self.total_patches}")
+        console.print(f"  Files unverified: {self.files_unverified}")
+        console.print(f"  Patches generated: {self.total_patches}")
+        if self.patch_dir and self.patch_dir.is_dir():
+            preserved = sum(
+                path.is_file() for path in self.patch_dir.rglob("*")
+            )
+        else:
+            preserved = sum(path.is_file() for path in self.patch_files)
+        console.print(f"  Patch files preserved: {preserved}")
+        console.print(f"  Patches passed validation: {self.patches_passed_validation}")
+        console.print(f"  Patches rejected: {self.patches_rejected}")
+        console.print(f"  Patches unverified: {self.patches_unverified}")
+        console.print(f"  Patches retained : {self.patches_retained}")
         console.print(f"  Duration        : {self.total_duration_s:.1f}s")

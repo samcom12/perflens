@@ -15,6 +15,7 @@ Steps:
 from __future__ import annotations
 
 import time
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Optional
@@ -27,7 +28,7 @@ from rich.progress import (
 from rich.rule import Rule
 
 from perflens.project.models import (
-    ProjectGraph, ProjectOptimizationPlan, ProjectOptimizationResult,
+    ProjectGraph, ProjectOptimizationPlan, ProjectOptimizationResult, SourceFile,
 )
 
 
@@ -73,6 +74,7 @@ class ProjectPipeline:
         compat_model: Optional[str] = None,
         compat_key: Optional[str]   = None,
         api_key: Optional[str]      = None,
+        tolerance: float = 1e-6,
     ):
         self.root            = root
         self.hw_profile      = hw_profile
@@ -83,6 +85,7 @@ class ProjectPipeline:
         self.profile_report  = profile_report
         self.top_hotspot_n   = top_hotspot_n
         self.validate        = validate
+        self.tolerance       = tolerance
         self.apply_patches   = apply_patches
         self.dry_run         = dry_run
         self.max_workers     = max_workers
@@ -231,31 +234,117 @@ class ProjectPipeline:
             self.console.print(f"[yellow]Profile parse error: {exc}[/yellow]")
             return
 
-        # Map hotspot function → source file
+        root = graph.root.resolve()
+        source_by_path = {
+            sf.path.resolve(): sf
+            for sf in graph.files.values()
+        }
+        source_by_name: dict[str, list[SourceFile]] = {}
+        for resolved_path, source_file in source_by_path.items():
+            source_by_name.setdefault(resolved_path.name, []).append(source_file)
+
+        unresolved = []
         for hotspot in pd.hotspots:
-            src_file = hotspot.source_file
-            if not src_file:
+            source_file = self._resolve_hotspot_source(
+                hotspot.source_file,
+                hotspot.source_location,
+                root,
+                source_by_path,
+                source_by_name,
+            )
+            if source_file is None:
+                unresolved.append(hotspot)
                 continue
-            # Try to find matching SourceFile
-            src_path = Path(src_file)
-            if src_path in graph.files:
-                graph.files[src_path].hotspot_pct += hotspot.cpu_time_pct
-                if hotspot.start_line:
-                    graph.files[src_path].hotspot_lines.append(hotspot.start_line)
-            else:
-                # Match by filename
-                for sf_path, sf in graph.files.items():
-                    if sf_path.name == src_path.name:
-                        sf.hotspot_pct += hotspot.cpu_time_pct
-                        if hotspot.start_line:
-                            sf.hotspot_lines.append(hotspot.start_line)
-                        break
+
+            source_file.hotspot_pct += hotspot.cpu_time_pct
+            line = hotspot.start_line or self._hotspot_source_line(
+                hotspot.source_location
+            )
+            if line:
+                source_file.hotspot_lines.append(line)
+
+        pd.unresolved_hotspots = unresolved
 
         n_hot = sum(1 for sf in graph.files.values() if sf.hotspot_pct > 0)
         self.console.print(
             f"  Profile: {len(pd.hotspots)} hotspots → {n_hot} files attributed  "
-            f"total_time={pd.total_time_ms:.0f}ms"
+            f"{len(unresolved)} unresolved  total_time={pd.total_time_ms:.0f}ms"
         )
+        if unresolved:
+            names = ", ".join(h.function for h in unresolved[:5])
+            self.console.print(f"  Unresolved hotspots: {names}")
+
+    @staticmethod
+    def _resolve_hotspot_source(
+        source_file: Optional[str],
+        source_location: Optional[str],
+        root: Path,
+        source_by_path: dict[Path, SourceFile],
+        source_by_name: dict[str, list[SourceFile]],
+    ) -> Optional[SourceFile]:
+        for source in (source_file, source_location):
+            if not source or source.strip().lower() in {
+                "", "[unknown]", "[outside any known module]", "unknown",
+                "n/a", "unknown source",
+            }:
+                continue
+
+            location = source.strip().strip('"')
+            path_text = re.sub(
+                r"(?:\s*:\s*|\s*\(\s*|,\s*line\s+)\d+\)?$",
+                "",
+                location,
+                flags=re.IGNORECASE,
+            )
+            path = Path(path_text)
+            if path.is_absolute():
+                candidate = path.resolve()
+            else:
+                candidate = (root / path).resolve()
+
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                continue
+
+            match = source_by_path.get(candidate)
+            if match is not None:
+                return match
+
+            if path.is_absolute():
+                suffix_matches = []
+                source_parts = candidate.parts
+                for known_path, known_file in source_by_path.items():
+                    try:
+                        relative_parts = known_path.relative_to(root).parts
+                    except ValueError:
+                        continue
+                    if (
+                        len(relative_parts) >= 2
+                        and len(source_parts) >= len(relative_parts)
+                        and source_parts[-len(relative_parts):] == relative_parts
+                    ):
+                        suffix_matches.append(known_file)
+                if len(suffix_matches) == 1:
+                    return suffix_matches[0]
+
+            if not path.is_absolute() and path.parent == Path("."):
+                name_matches = source_by_name.get(path.name, [])
+                if len(name_matches) == 1:
+                    return name_matches[0]
+
+        return None
+
+    @staticmethod
+    def _hotspot_source_line(source_location: Optional[str]) -> int:
+        if not source_location:
+            return 0
+        match = re.search(
+            r"(?:\s*:\s*|\s*\(\s*|,\s*line\s+)(\d+)\)?$",
+            source_location,
+            flags=re.IGNORECASE,
+        )
+        return int(match.group(1)) if match else 0
 
     def _run_profiler(self, binary: Path) -> Optional[Path]:
         """Run the binary under VTune and export CSV. Returns report path."""
@@ -335,6 +424,7 @@ class ProjectPipeline:
             backend=self.backend,
             validate_each_phase=self.validate,
             dry_run=self.dry_run,
+            tolerance=self.tolerance,
             console=self.console,
             **self._backend_kwargs,
         )

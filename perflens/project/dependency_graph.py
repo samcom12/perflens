@@ -99,6 +99,7 @@ class DependencyGraph:
     def build_optimization_order(
         self,
         top_hotspot_n: int = 10,
+        min_priority: float = 5.0,
     ) -> list[list[Path]]:
         """
         Return batches of files to optimize in sequence.
@@ -126,7 +127,7 @@ class DependencyGraph:
         remaining = [p for p in topo
                      if p not in batch0 and p not in batch1_set
                      and sf_map.get(p) and not sf_map[p].is_header
-                     and sf_map[p].priority_score > 5.0]
+                     and sf_map[p].priority_score >= min_priority]
         batch2 = sorted(remaining,
                         key=lambda p: sf_map[p].priority_score,
                         reverse=True)

@@ -47,9 +47,97 @@ def test_vtune_csv_basic(tmp_path):
     pd = VTuneParser().parse(report_path=csv)
     assert pd.tool == "vtune"
     assert len(pd.hotspots) >= 3
+    assert pd.total_time_ms == pytest.approx(4550.5)
     # Top hotspot should be compute_flux
     top = pd.top_hotspots(1)[0]
     assert "compute_flux" in top.function or top.cpu_time_ms >= 2000
+
+
+def test_vtune_tsv_seconds_converted_to_ms(tmp_path):
+    report = _write(
+        tmp_path,
+        "vtune_hotspots.tsv",
+        "# Report: Function Hotspots\n"
+        "# CPU Time measurements\n"
+        "Function\tCPU Time\tCPU Time:Effective Time\n"
+        "compute_flux\t0.099994\t0.080000\n"
+        "update_cells\t0.050000\t0.040000\n",
+    )
+    pd = VTuneParser().parse(report_path=report)
+    hotspot = next(h for h in pd.hotspots if h.function == "compute_flux")
+    assert hotspot.cpu_time_ms == pytest.approx(99.994)
+
+
+def test_vtune_tsv_explicit_milliseconds_not_scaled(tmp_path):
+    report = _write(
+        tmp_path,
+        "vtune_hotspots.tsv",
+        "# CPU Time units: seconds\n"
+        "Function (Full)\tCPU Time (ms)\n"
+        "compute_flux\t99.994\n",
+    )
+    pd = VTuneParser().parse(report_path=report)
+    hotspot = next(h for h in pd.hotspots if h.function == "compute_flux")
+    assert hotspot.cpu_time_ms == pytest.approx(99.994)
+
+
+def test_vtune_csv_explicit_seconds_converted_to_ms(tmp_path):
+    report = _write(
+        tmp_path,
+        "vtune_seconds.csv",
+        "Function,CPU Time (s)\n"
+        "compute_flux,0.099994\n",
+    )
+    pd = VTuneParser().parse(report_path=report)
+    hotspot = next(h for h in pd.hotspots if h.function == "compute_flux")
+    assert hotspot.cpu_time_ms == pytest.approx(99.994)
+
+
+def test_vtune_csv_metadata_seconds_converted_to_ms(tmp_path):
+    report = _write(
+        tmp_path,
+        "vtune_metadata_seconds.csv",
+        "# CPU Time units: seconds\n"
+        "Function,CPU Time\n"
+        "compute_flux,0.099994\n",
+    )
+    pd = VTuneParser().parse(report_path=report)
+    hotspot = next(h for h in pd.hotspots if h.function == "compute_flux")
+    assert hotspot.cpu_time_ms == pytest.approx(99.994)
+
+
+def test_vtune_tsv_preserves_project_source_attribution_columns(tmp_path):
+    report = _write(
+        tmp_path,
+        "hotspots.tsv",
+        "# VTune Profiler Hotspots report\n"
+        "# Collected on: 2026-11-11\n"
+        "Function (Full)\tModule\tSource File\tSource Location\tCPU Time (ms)\n"
+        "solver::step()\twater.exe\tParallelSolver/ShallowWater.cpp\t"
+        "ParallelSolver/ShallowWater.cpp:42\t12.5\n",
+    )
+    pd = VTuneParser().parse(report_path=report)
+    hotspot = pd.hotspots[0]
+
+    assert hotspot.function == "solver::step()"
+    assert hotspot.module == "water.exe"
+    assert hotspot.source_file == "ParallelSolver/ShallowWater.cpp"
+    assert hotspot.source_location == "ParallelSolver/ShallowWater.cpp:42"
+    assert hotspot.start_line == 0
+    assert hotspot.cpu_time_ms == pytest.approx(12.5)
+
+
+def test_vtune_csv_preserves_full_source_column(tmp_path):
+    report = _write(
+        tmp_path,
+        "hotspots.csv",
+        "Function,Module,Source File (Full),CPU Time (ms)\n"
+        'step,water.exe,"/project/ParallelSolver/ShallowWater.cpp",5.25\n',
+    )
+    hotspot = VTuneParser().parse(report_path=report).hotspots[0]
+
+    assert hotspot.source_file == "/project/ParallelSolver/ShallowWater.cpp"
+    assert hotspot.cpu_time_ms == pytest.approx(5.25)
 
 
 def test_vtune_csv_cpi_parsed(tmp_path):

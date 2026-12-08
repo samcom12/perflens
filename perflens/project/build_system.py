@@ -19,13 +19,16 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Optional
 
-from perflens.project.models import BuildSystem, CompileCommand, ProjectGraph
+from perflens.project.models import (
+    BuildSystem, BuildTarget, CompileCommand, ProjectGraph,
+)
 
 
 # ── Compiler flag injection ───────────────────────────────────────────────────
@@ -68,10 +71,13 @@ def _load_compile_commands(path: Path) -> dict[Path, CompileCommand]:
     except Exception:
         return result
     for entry in entries:
-        file_path = Path(entry.get("file", "")).resolve()
         directory = Path(entry.get("directory", ".")).resolve()
+        file_path = Path(entry.get("file", ""))
+        if not file_path.is_absolute():
+            file_path = directory / file_path
+        file_path = file_path.resolve()
         command   = entry.get("command", "")
-        arguments = entry.get("arguments", command.split() if command else [])
+        arguments = entry.get("arguments", shlex.split(command) if command else [])
         result[file_path] = CompileCommand(
             file=file_path,
             directory=directory,
@@ -131,6 +137,8 @@ class BuildDriver:
         else:
             ok = self._build_bare()
 
+        if bs == BuildSystem.CMAKE:
+            self._load_existing_build_configuration()
         if ok:
             self._attach_compiler_feedback()
         return ok
@@ -141,13 +149,130 @@ class BuildDriver:
         and attach the resulting feedback.  Useful when the project is already
         built and we only want the reports.
         """
+        self._load_existing_build_configuration()
         for sf in self.graph.files.values():
             if sf.is_header or sf.language == "python":
                 continue
-            cc = self.graph.compile_commands.get(sf.path)
+            cc = self.graph.compile_commands.get(sf.path.resolve())
+            sf.compile_command = cc
             feedback = self._compile_one_for_feedback(sf.path, cc)
             if feedback:
                 sf.compiler_feedback = feedback
+
+    def _load_existing_build_configuration(self) -> None:
+        """Load existing CMake compile metadata without reconfiguring or building."""
+        self.graph.compile_commands.clear()
+        self.graph.build_targets.clear()
+
+        root = self.graph.root.resolve()
+        build_roots = [
+            path for path in (
+                root / "build_perflens",
+                root / "build",
+                root / "cmake-build-debug",
+                root / "cmake-build-release",
+            )
+            if path.is_dir()
+        ]
+        cache_paths: set[Path] = set()
+        for build_root in build_roots:
+            cache_paths.update(build_root.rglob("CMakeCache.txt"))
+        direct_cache = root / "CMakeCache.txt"
+        if direct_cache.is_file():
+            cache_paths.add(direct_cache)
+
+        for cache_path in sorted(cache_paths):
+            cache_dir = cache_path.parent.resolve()
+            cache_text = cache_path.read_text(errors="replace")
+            home_match = re.search(
+                r"^CMAKE_HOME_DIRECTORY:INTERNAL=(.*)$",
+                cache_text,
+                flags=re.MULTILINE,
+            )
+            if not home_match:
+                continue
+            cmake_home = Path(home_match.group(1)).resolve()
+            if cmake_home != root and root not in cmake_home.parents:
+                continue
+
+            compile_db = cache_dir / "compile_commands.json"
+            if compile_db.is_file():
+                for source_path, command in _load_compile_commands(compile_db).items():
+                    self.graph.compile_commands.setdefault(source_path, command)
+
+            for flags_path in cache_dir.glob("CMakeFiles/*.dir/flags.make"):
+                target_dir = flags_path.parent
+                target_name = target_dir.name[:-4]
+                build_make = target_dir / "build.make"
+                link_path = target_dir / "link.txt"
+                if not build_make.is_file() or not link_path.is_file():
+                    continue
+
+                flags_text = flags_path.read_text(errors="replace")
+                variables = {
+                    key: value.strip()
+                    for key, value in re.findall(
+                        r"^([A-Za-z0-9_]+)\s*=\s*(.*)$",
+                        flags_text,
+                        flags=re.MULTILINE,
+                    )
+                }
+                link_command = shlex.split(
+                    link_path.read_text(errors="replace").strip()
+                )
+                target = BuildTarget(
+                    name=target_name,
+                    directory=cache_dir,
+                    link_command=link_command,
+                )
+                self.graph.build_targets.setdefault(target_name, target)
+                target = self.graph.build_targets[target_name]
+
+                compile_pattern = re.compile(
+                    r"^\s*(\S+)\s+.*?-o\s+(\S+)\s+-c\s+"
+                    r"(\S+\.(?:c|cc|cpp|cxx|f|f90|f95|f03|f08))"
+                    r"\s*$"
+                )
+                for line in build_make.read_text(errors="replace").splitlines():
+                    match = compile_pattern.match(line)
+                    if not match:
+                        continue
+
+                    compiler, object_name, source_name = match.groups()
+                    source_path = Path(source_name).resolve()
+                    language_prefix = {
+                        ".c": "C",
+                        ".cc": "CXX", ".cpp": "CXX", ".cxx": "CXX",
+                        ".f": "Fortran", ".f90": "Fortran",
+                        ".f95": "Fortran", ".f03": "Fortran",
+                        ".f08": "Fortran",
+                    }.get(source_path.suffix.lower())
+                    if not language_prefix:
+                        continue
+
+                    defines = shlex.split(variables.get(f"{language_prefix}_DEFINES", ""))
+                    includes = shlex.split(variables.get(f"{language_prefix}_INCLUDES", ""))
+                    flags = shlex.split(variables.get(f"{language_prefix}_FLAGS", ""))
+                    object_path = (cache_dir / object_name).resolve()
+                    arguments = [
+                        compiler, *defines, *includes, *flags,
+                        "-c", str(source_path), "-o", str(object_path),
+                    ]
+                    command = CompileCommand(
+                        file=source_path,
+                        directory=cache_dir,
+                        command=shlex.join(arguments),
+                        arguments=arguments,
+                        target=target_name,
+                        object_file=object_path,
+                        link_command=link_command,
+                        link_directory=cache_dir,
+                    )
+                    target.compile_commands.setdefault(source_path, command)
+                    self.graph.compile_commands.setdefault(source_path, command)
+
+        for sf in self.graph.files.values():
+            sf.compile_command = self.graph.compile_commands.get(sf.path.resolve())
 
     # ── CMake ─────────────────────────────────────────────────────────────────
 
@@ -209,6 +334,8 @@ class BuildDriver:
         cc_json = build_dir / "compile_commands.json"
         if cc_json.exists():
             self.graph.compile_commands = _load_compile_commands(cc_json)
+            for sf in self.graph.files.values():
+                sf.compile_command = self.graph.compile_commands.get(sf.path.resolve())
 
         # Store the log for later parsing
         self.graph.build_flags = [f"log={log_file}"]
@@ -386,7 +513,7 @@ class BuildDriver:
                     )
             else:
                 # Fall back to per-file compile
-                cc = self.graph.compile_commands.get(sf.path)
+                cc = self.graph.compile_commands.get(sf.path.resolve())
                 feedback = self._compile_one_for_feedback(sf.path, cc)
                 if feedback:
                     sf.compiler_feedback = feedback

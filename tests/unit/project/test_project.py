@@ -117,6 +117,20 @@ def test_crawler_skips_build_dirs(simple_c_project):
     paths = {sf.path.name for sf in graph.files.values()}
     assert "generated.c" not in paths
 
+def test_crawler_skips_generated_candidate_and_profile_directories(simple_c_project):
+    for generated_dir in ("perflens_patches", "build_perflens", "vtune_perflens"):
+        source = simple_c_project / generated_dir / "generated.c"
+        source.parent.mkdir()
+        source.write_text("void generated(void) {}\n")
+
+    graph = ProjectCrawler(root=simple_c_project).crawl()
+
+    assert all(
+        generated_dir not in source.path.parts
+        for generated_dir in ("perflens_patches", "build_perflens", "vtune_perflens")
+        for source in graph.files.values()
+    )
+
 def test_crawler_fortran(fortran_project):
     graph = ProjectCrawler(root=fortran_project).crawl()
     assert any(sf.language == "fortran" for sf in graph.files.values())
@@ -358,6 +372,28 @@ def test_build_plan_respects_min_priority(simple_c_project):
     assert plan.total_files == 0
 
 
+def test_build_plan_includes_unprofiled_files_at_configured_priority(tmp_path):
+    from types import SimpleNamespace
+
+    from perflens.optimizer.project_optimizer import build_optimization_plan
+
+    source = tmp_path / "solver.c"
+    source.write_text("void solve(void) {}\n")
+    sf = SourceFile(source, "c")
+    sf.compiler_feedback = SimpleNamespace(missed_vectorization_count=2)
+    graph = ProjectGraph(
+        root=tmp_path,
+        build_system=BuildSystem.BARE,
+        files={source: sf},
+    )
+
+    plan = build_optimization_plan(graph, min_priority=3.0)
+
+    assert sf.priority_score == 4.0
+    assert plan.total_files == 1
+    assert plan.phases[0].reason == "High-priority files (score ≥ 3.0)"
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 
 
@@ -541,8 +577,10 @@ def test_project_optimizer_writes_patch_for_nested_source(tmp_path, monkeypatch)
     patch_path = tmp_path / "perflens_patches" / "src" / "nested" / "p10_fixture.c"
     assert patch_path.exists()
     assert patch_path.read_text() == optimized
-    assert sf.optimized_source == optimized
-    assert result.files_optimized == 1
+    assert sf.optimized_source is None
+    assert result.files_optimized == 0
+    assert result.files_unverified == 1
+    assert result.patches_unverified == 1
     assert result.total_patches == 1
 
 
@@ -604,10 +642,349 @@ def test_project_optimizer_real_rules_backend_writes_nested_patch(tmp_path):
     assert result.error is None
     assert patch_path.is_file()
     assert "inv_scale" in patch_path.read_text()
-    assert sf.optimized_source == patch_path.read_text()
-    assert result.files_optimized == 1
+    assert sf.optimized_source is None
+    assert result.files_optimized == 0
+    assert result.files_unverified == 1
+    assert result.patches_unverified >= 1
     assert result.total_patches >= 1
     assert source.read_text() == original
+
+
+def test_project_optimizer_keeps_duplicate_basenames_in_distinct_paths(
+    tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from perflens.optimizer.models import OptimizationResult, Patch, TransformKind
+    from perflens.optimizer.project_optimizer import ProjectOptimizer
+
+    root = tmp_path / "project"
+    paths = [root / "src" / "io.c", root / "tests" / "io.c"]
+    for index, path in enumerate(paths):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"int value_{index}(void) {{ return {index}; }}\n")
+
+    graph = ProjectGraph(root=root, build_system=BuildSystem.BARE)
+    source_files = [SourceFile(path, "c") for path in paths]
+    for source_file in source_files:
+        graph.files[source_file.path] = source_file
+    plan = ProjectOptimizationPlan(
+        graph=graph,
+        phases=[
+            OptimizationPhase(
+                phase_id=0,
+                files=source_files,
+                reason="duplicate basenames",
+            )
+        ],
+    )
+
+    class FakeEngine:
+        def __init__(self, **kwargs):
+            self.hardware = None
+
+        def optimize(self, source, **kwargs):
+            content = source.read_text() + f"/* {source.parent.name} */\n"
+            patch = Patch(
+                transform_kind=TransformKind.GENERAL,
+                description="test patch",
+                original_snippet="",
+                optimized_snippet="/* candidate */",
+                start_line=1,
+                end_line=1,
+                rationale="test",
+            )
+            return [OptimizationResult(
+                source=source,
+                iteration=0,
+                patches=[patch],
+                optimized_source=content,
+            )]
+
+    monkeypatch.setattr(
+        "perflens.optimizer.engine.OptimizationEngine", FakeEngine
+    )
+    patch_dir = root / "perflens_patches"
+    result = ProjectOptimizer(
+        plan=plan,
+        hardware=SimpleNamespace(name="test"),
+        patch_dir=patch_dir,
+        validate_each_phase=False,
+    ).run()
+
+    first = patch_dir / "src" / "io.c"
+    second = patch_dir / "tests" / "io.c"
+    assert first.is_file()
+    assert second.is_file()
+    assert first.read_text() != second.read_text()
+    assert result.files_optimized == 0
+    assert result.files_unverified == 2
+    assert result.total_patches == 2
+    assert result.patches_retained == 0
+    assert result.patches_unverified == 2
+
+
+def test_project_optimizer_keeps_failed_candidate_artifact_and_reports_failure(
+    tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from rich.console import Console
+
+    from perflens.optimizer.models import OptimizationResult, Patch, TransformKind
+    from perflens.optimizer.project_optimizer import ProjectOptimizer
+    from perflens.validator.checker import PatchValidator
+    from perflens.validator.models import (
+        CheckResult, CheckStatus, ValidationReport,
+    )
+
+    root = tmp_path / "project"
+    source = root / "src" / "solver.c"
+    source.parent.mkdir(parents=True)
+    original = "int value(void) { return 1; }\n"
+    source.write_text(original)
+
+    source_file = SourceFile(source, "c")
+    graph = ProjectGraph(root=root, build_system=BuildSystem.BARE)
+    graph.files[source] = source_file
+    plan = ProjectOptimizationPlan(
+        graph=graph,
+        phases=[
+            OptimizationPhase(
+                phase_id=0,
+                files=[source_file],
+                reason="failed validation",
+            )
+        ],
+    )
+    candidate_text = "int value(void) { return 2; }\n"
+    patch = Patch(
+        transform_kind=TransformKind.GENERAL,
+        description="test patch",
+        original_snippet="return 1;",
+        optimized_snippet="return 2;",
+        start_line=1,
+        end_line=1,
+        rationale="test",
+    )
+
+    class FakeEngine:
+        def __init__(self, **kwargs):
+            self.hardware = None
+
+        def optimize(self, source, **kwargs):
+            return [OptimizationResult(
+                source=source,
+                iteration=0,
+                patches=[patch],
+                optimized_source=candidate_text,
+            )]
+
+    def failed_validation(self, original, patched, test_dir=None):
+        return ValidationReport(
+            original=original,
+            patched=patched,
+            checks=[
+                CheckResult(
+                    "Compile patched",
+                    CheckStatus.FAIL,
+                    "intentional test failure",
+                    stderr="syntax error",
+                )
+            ],
+        )
+
+    monkeypatch.setattr(
+        "perflens.optimizer.engine.OptimizationEngine", FakeEngine
+    )
+    monkeypatch.setattr(PatchValidator, "validate", failed_validation)
+    console = Console(record=True, width=120)
+    patch_dir = root / "perflens_patches"
+    result = ProjectOptimizer(
+        plan=plan,
+        hardware=SimpleNamespace(name="test"),
+        patch_dir=patch_dir,
+        validate_each_phase=True,
+        console=console,
+    ).run()
+
+    failed_patch = patch_dir / "src" / "solver.c"
+    assert failed_patch.is_file()
+    assert failed_patch.read_text() == candidate_text
+    assert source.read_text() == original
+    assert result.files_optimized == 0
+    assert result.files_validated == 1
+    assert result.files_failed == 1
+    assert result.total_patches == 1
+    assert result.patches_retained == 0
+    assert result.patch_files == [failed_patch]
+    assert sum(path.is_file() for path in result.patch_files) == 1
+    assert result.patches_rejected == 1
+    assert source_file.optimized_source is None
+    assert source_file.optimization_patches == []
+    assert result.success is False
+    assert "intentional test failure" in console.export_text()
+
+
+def test_project_optimizer_counts_only_validated_patches_as_accepted(
+    tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from perflens.optimizer.models import OptimizationResult, Patch, TransformKind
+    from perflens.optimizer.project_optimizer import ProjectOptimizer
+    from perflens.validator.checker import PatchValidator
+    from perflens.validator.models import CheckResult, CheckStatus, ValidationReport
+
+    root = tmp_path / "project"
+    source = root / "src" / "solver.c"
+    source.parent.mkdir(parents=True)
+    source.write_text("int solve(void) { return 1; }\n")
+    candidate_text = "int solve(void) { return 1; } /* equivalent */\n"
+    sf = SourceFile(source, "c")
+    graph = ProjectGraph(root=root, build_system=BuildSystem.BARE, files={source: sf})
+    plan = ProjectOptimizationPlan(
+        graph=graph,
+        phases=[
+            OptimizationPhase(
+                phase_id=0,
+                files=[sf],
+                reason="validated patch accounting",
+            )
+        ],
+    )
+    patch = Patch(
+        transform_kind=TransformKind.GENERAL,
+        description="verified test patch",
+        original_snippet="",
+        optimized_snippet="",
+        start_line=1,
+        end_line=1,
+        rationale="test",
+    )
+
+    class FakeEngine:
+        def __init__(self, **kwargs):
+            self.hardware = None
+
+        def optimize(self, source, **kwargs):
+            return [OptimizationResult(
+                source=source,
+                iteration=0,
+                patches=[patch],
+                optimized_source=candidate_text,
+            )]
+
+    def passing_validation(self, original, patched, test_dir=None):
+        return ValidationReport(
+            original=original,
+            patched=patched,
+            checks=[CheckResult("Numerical diff", CheckStatus.PASS)],
+            correctness_verified=True,
+        )
+
+    monkeypatch.setattr(
+        "perflens.optimizer.engine.OptimizationEngine", FakeEngine
+    )
+    monkeypatch.setattr(PatchValidator, "validate", passing_validation)
+    result = ProjectOptimizer(
+        plan=plan,
+        hardware=SimpleNamespace(name="test"),
+        validate_each_phase=True,
+        patch_dir=root / "perflens_patches",
+    ).run()
+
+    assert result.files_optimized == 1
+    assert result.files_failed == 0
+    assert result.files_unverified == 0
+    assert result.patches_passed_validation == 1
+    assert result.patches_rejected == 0
+    assert result.patches_unverified == 0
+    assert result.patches_retained == 1
+    assert result.success
+
+
+def test_project_optimization_summary_distinguishes_generated_and_retained(
+    tmp_path,
+):
+    from rich.console import Console
+
+    from perflens.project.models import ProjectOptimizationResult
+
+    graph = ProjectGraph(root=tmp_path, build_system=BuildSystem.BARE)
+    result = ProjectOptimizationResult(
+        graph=graph,
+        files_optimized=0,
+        files_validated=4,
+        files_failed=4,
+        total_patches=11,
+        patches_retained=0,
+        patch_files=[tmp_path / "preserved.c", tmp_path / "missing.c"],
+        patches_rejected=11,
+    )
+    result.patch_files[0].write_text("candidate")
+    partial_result = ProjectOptimizationResult(
+        graph=graph,
+        files_optimized=4,
+        files_validated=4,
+        files_failed=1,
+        total_patches=11,
+        patches_retained=3,
+    )
+
+    assert result.success is False
+    assert partial_result.success is False
+    console = Console(record=True, width=120)
+    result.print_summary(console)
+    output = console.export_text()
+    assert "Files optimized" in output
+    assert "Files failed" in output
+    assert "Patches generated: 11" in output
+    assert "Patch files preserved: 1" in output
+    assert "Patches rejected: 11" in output
+    assert "Patches retained : 0" in output
+
+
+def test_unvalidated_candidates_are_reported_as_unverified(tmp_path):
+    from perflens.optimizer.project_optimizer import ProjectOptimizer
+    from perflens.project.models import ProjectOptimizationResult
+
+    source = tmp_path / "solver.c"
+    source.write_text("int solve(void) { return 1; }\n")
+    source_file = SourceFile(source, "c")
+    source_file.optimized_source = "int solve(void) { return 2; }\n"
+    source_file.optimization_patches = [object(), object()]
+    phase = OptimizationPhase(
+        phase_id=0,
+        files=[source_file],
+        reason="unverified candidate",
+    )
+    graph = ProjectGraph(
+        root=tmp_path,
+        build_system=BuildSystem.BARE,
+        files={source: source_file},
+    )
+    optimizer = ProjectOptimizer(
+        plan=ProjectOptimizationPlan(graph=graph, phases=[phase]),
+        hardware=None,
+        validate_each_phase=False,
+        patch_dir=tmp_path / "patches",
+    )
+    result = ProjectOptimizationResult(
+        graph=graph,
+        files_optimized=1,
+        total_patches=2,
+        patches_retained=2,
+    )
+
+    optimizer._mark_phase_unverified(phase, result)
+
+    assert result.files_optimized == 0
+    assert result.files_unverified == 1
+    assert result.patches_unverified == 2
+    assert result.patches_retained == 0
+    assert result.success is False
+    assert source_file.optimized_source is None
 
 
 def test_apply_patches_rejects_invalid_source(tmp_path):
