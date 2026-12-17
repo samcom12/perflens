@@ -1,0 +1,4 @@
+[ 81%] Built target test3
+[100%] Built target test2
+[100%] Built target test1
+[100%] Built target test4

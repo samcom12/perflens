@@ -1,0 +1,22 @@
+Date: 2026-12-16T12:38:28+05:30
+PerfLens commit: 73f6a506763a02481d19eb3cf19147fd3697d6fd
+Benchmark commit: 4eb808d77bb0ee5f0ef62b829a5a504660ffb973
+Compiler: g++ (Spack GCC) 14.2.0
+OpenMP: #define _OPENMP 201511
+MPI: mpirun (Open MPI) 4.1.8
+OpenMP threads: 8
+OpenBLAS threads: 1
+Slurm job: 711439
+JobID             State ExitCode    Elapsed 
+------------ ---------- -------- ---------- 
+711439          TIMEOUT      0:0   00:20:10 
+711439.batch  CANCELLED     0:15   00:20:11 
+
+===== SHA256 =====
+209f6d8b357b850f6bbbf3b7958993b86c269e78d086300076ddd2ca48a7120c  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/source/candidate.diff
+f51c764d22f7dcb18df2d6479d4235dd1d9c94ec84b45e11311f39cae239a79c  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/source/serial_baseline.cpp
+af0d32d8aff126ee62558c1ea8ef1fb1347a9e584026ea8e08d4a3e79867b3d1  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/source/serial_candidate.cpp
+854566a2649f8021bd3b2cd1903bc75d55d13c39e6e82d19c8bc6af5c31e07c7  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/binaries/serial_baseline
+9ecef40ec8257b8f976b647ca72d0807bb4c4db8917cc14d5df4e6c0da98bbe1  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/binaries/serial_candidate
+1ec5081c05f4b53dd5b4302a2ed22abfcfd1933d9ff34e3d3f2bd660364c4485  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/outputs/square_baseline.txt
+1ec5081c05f4b53dd5b4302a2ed22abfcfd1933d9ff34e3d3f2bd660364c4485  examples/real_world_2dshallowwater/validation/experiment_2026-12-16/outputs/square_candidate.txt

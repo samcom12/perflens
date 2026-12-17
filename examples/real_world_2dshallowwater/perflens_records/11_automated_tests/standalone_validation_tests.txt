@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.0, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/parikshit/perflens_work/source/perflens
+configfile: pyproject.toml
+collected 17 items / 13 deselected / 4 selected
+
+tests/unit/test_validator.py ....                                        [100%]
+
+======================= 4 passed, 13 deselected in 2.82s =======================

@@ -1,0 +1,3 @@
+JobID|JobName|State|ExitCode|Elapsed|AllocCPUS|NodeList
+711646|shallow-pl|FAILED|1:0|00:06:08|8|rscn460
+711646.batch|batch|FAILED|1:0|00:06:08|8|rscn460

@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.0, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/parikshit/perflens_work/source/perflens
+configfile: pyproject.toml
+collected 397 items
+
+tests/integration/test_pipeline.py .........s                            [  2%]
+tests/unit/project/test_build_configuration.py ..                        [  3%]
+tests/unit/project/test_profile_attribution.py ....                      [  4%]
+tests/unit/project/test_project.py ..............s...................... [ 13%]
+..sss..........                                                          [ 17%]
+tests/unit/test_backends_and_rules.py .................................. [ 25%]
+......................................                                   [ 35%]
+tests/unit/test_cli.py ................................................. [ 47%]
+..                                                                       [ 48%]
+tests/unit/test_compiler_autotuner.py .................................. [ 56%]
+                                                                         [ 56%]
+tests/unit/test_correctness_fixes.py ................................... [ 65%]
+...                                                                      [ 66%]
+tests/unit/test_hardware.py ..............................               [ 73%]
+tests/unit/test_optimizer.py ......................                      [ 79%]
+tests/unit/test_profiler.py .............................                [ 86%]
+tests/unit/test_scanner.py ..................................            [ 95%]
+tests/unit/test_source_regions.py ..                                     [ 95%]
+tests/unit/test_validator.py .................                           [100%]
+
+======================= 392 passed, 5 skipped in 12.96s ========================

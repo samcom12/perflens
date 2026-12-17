@@ -1,0 +1,54 @@
+{
+  "root": "examples/real_world_2dshallowwater",
+  "build_system": "cmake",
+  "files": [
+    {
+      "path": "examples/real_world_2dshallowwater/SerialSolver/serial.cpp",
+      "language": "cpp",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "examples/real_world_2dshallowwater/ParallelSolver/Comm.cpp",
+      "language": "cpp",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "examples/real_world_2dshallowwater/ParallelSolver/Comm.h"
+      ],
+      "findings": 0,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "examples/real_world_2dshallowwater/ParallelSolver/ShallowWater.cpp",
+      "language": "cpp",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "examples/real_world_2dshallowwater/ParallelSolver/ShallowWater.h",
+        "examples/real_world_2dshallowwater/ParallelSolver/Comm.h"
+      ],
+      "findings": 0,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "examples/real_world_2dshallowwater/ParallelSolver/main.cpp",
+      "language": "cpp",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "examples/real_world_2dshallowwater/ParallelSolver/ShallowWater.h",
+        "examples/real_world_2dshallowwater/ParallelSolver/Comm.h"
+      ],
+      "findings": 0,
+      "compiler_misses": 0,
+      "optimized": false
+    }
+  ]
+}

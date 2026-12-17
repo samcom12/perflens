@@ -1,0 +1,395 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Scanner  v0.1.0                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                             PerfLens Scan Results
+╭────────┬────────────┬──────────────────────────────┬─────────────────────────╮
+│ Line   │ Severity   │ Kind                         │ Message                 │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 32     │ 🟠 HIGH    │ transcendental in loop       │ Transcendental math     │
+│        │            │                              │ call inside loop —      │
+│        │            │                              │ expensive on scalar     │
+│        │            │                              │ paths                   │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 19     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 21     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 32     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 34     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 73     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 76     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 92     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 95     │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 124    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 126    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 143    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 145    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 165    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 167    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 192    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 194    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 216    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 218    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 228    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 230    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 418    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 420    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 529    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 531    │ 🔵 LOW     │ missing simd pragma          │ Inner loop without      │
+│        │            │                              │ #pragma omp simd —      │
+│        │            │                              │ vectorization not       │
+│        │            │                              │ guaranteed              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 32     │ 🟡 MEDIUM  │ division in loop             │ Division operation      │
+│        │            │                              │ found inside loop body  │
+│        │            │                              │ — consider hoisting the │
+│        │            │                              │ reciprocal              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 73     │ 🟡 MEDIUM  │ division in loop             │ Division operation      │
+│        │            │                              │ found inside loop body  │
+│        │            │                              │ — consider hoisting the │
+│        │            │                              │ reciprocal              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 92     │ 🟡 MEDIUM  │ division in loop             │ Division operation      │
+│        │            │                              │ found inside loop body  │
+│        │            │                              │ — consider hoisting the │
+│        │            │                              │ reciprocal              │
+├────────┼────────────┼──────────────────────────────┼─────────────────────────┤
+│ 418    │ 🟡 MEDIUM  │ division in loop             │ Division operation      │
+│        │            │                              │ found inside loop body  │
+│        │            │                              │ — consider hoisting the │
+│        │            │                              │ reciprocal              │
+╰────────┴────────────┴──────────────────────────────┴─────────────────────────╯
+
+─ 🔵 Finding 1/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  18 {
+  19     for (int i = 0; i < Nx; i++)
+  20     {
+  21         for (int j = 0; j < Ny; j++)
+
+─ 🔵 Finding 2/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  20     {
+  21         for (int j = 0; j < Ny; j++)
+  22         {
+  23             cout << A[i * Nx + j] << "  ";
+
+─ 🟡 Finding 3/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Division operation found inside loop body — consider hoisting the
+reciprocal
+Suggestion: Precompute `inv = 1.0 / divisor` before the loop and multiply
+instead
+  31 {
+  32     for (int i = 0; i < Ny; ++i)
+  33     {
+  34         for (int j = 0; j < Nx; ++j)
+
+─ 🟠 Finding 4/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Transcendental math call inside loop — expensive on scalar paths
+Suggestion: Use fast-math approximations (e.g. -ffast-math), SVML, or vectorized
+intrinsics
+  31 {
+  32     for (int i = 0; i < Ny; ++i)
+  33     {
+  34         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 5/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  31 {
+  32     for (int i = 0; i < Ny; ++i)
+  33     {
+  34         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 6/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  33     {
+  34         for (int j = 0; j < Nx; ++j)
+  35         {
+  36             // All coded in row-major for now
+
+─ 🟡 Finding 7/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Division operation found inside loop body — consider hoisting the
+reciprocal
+Suggestion: Precompute `inv = 1.0 / divisor` before the loop and multiply
+instead
+  72
+  73         for (int j = 0; j < Nx; ++j)
+  74         {
+  75
+
+─ 🔵 Finding 8/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  72
+  73         for (int j = 0; j < Nx; ++j)
+  74         {
+  75
+
+─ 🔵 Finding 9/29 — examples/real_world_2dshallowwater/SerialSolver/serial.cp… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  75
+  76             for (int i = 0; i < Ny; ++i)
+  77             {
+  78                 deriv[i * Nx + j] =
+
+─ 🟡 Finding 10/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Division operation found inside loop body — consider hoisting the
+reciprocal
+Suggestion: Precompute `inv = 1.0 / divisor` before the loop and multiply
+instead
+  91
+  92         for (int i = 0; i < Ny; ++i)
+  93         {
+  94
+
+─ 🔵 Finding 11/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  91
+  92         for (int i = 0; i < Ny; ++i)
+  93         {
+  94
+
+─ 🔵 Finding 12/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  94
+  95             for (int j = 0; j < Nx; ++j)
+  96             {
+  97                 deriv[i * Nx + j] =
+
+─ 🔵 Finding 13/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  123
+  124         for (int i = 0; i < Nx; ++i)
+  125         {
+  126             for (int j = 0; j < lda; ++j)
+
+─ 🔵 Finding 14/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  125         {
+  126             for (int j = 0; j < lda; ++j)
+  127             {
+  128                 A[i * lda + j] = coeff_x[j];
+
+─ 🔵 Finding 15/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  142
+  143         for (int i = 0; i < Ny; ++i)
+  144         {
+  145             for (int j = 0; j < lda; ++j)
+
+─ 🔵 Finding 16/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  144         {
+  145             for (int j = 0; j < lda; ++j)
+  146             {
+  147                 A[i * lda + j] = coeff_y[j];
+
+─ 🔵 Finding 17/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  164
+  165     for (int i = 0; i < Ny; ++i)
+  166     {
+  167         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 18/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  166     {
+  167         for (int j = 0; j < Nx; ++j)
+  168         {
+  169             f[i * Nx + j] = -u[i * Nx + j] * deriux[i * Nx + j] -
+
+─ 🔵 Finding 19/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  191
+  192     for (int i = 0; i < Ny; ++i)
+  193     {
+  194         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 20/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  193     {
+  194         for (int j = 0; j < Nx; ++j)
+  195         {
+  196             f[i * Nx + j] = -u[i * Nx + j] * derivx[i * Nx + j] -
+
+─ 🔵 Finding 21/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  215     // find hu and hv
+  216     for (int i = 0; i < Ny; ++i)
+  217     {
+  218         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 22/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  217     {
+  218         for (int j = 0; j < Nx; ++j)
+  219         {
+  220             hu[i * Nx + j] = h[i * Nx + j] * u[i * Nx + j];
+
+─ 🔵 Finding 23/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  227
+  228     for (int i = 0; i < Ny; ++i)
+  229     {
+  230         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 24/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  229     {
+  230         for (int j = 0; j < Nx; ++j)
+  231         {
+  232             f[i * Nx + j] = -derihux[i * Nx + j] - derihvy[i * Nx + j];
+
+─ 🟡 Finding 25/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Division operation found inside loop body — consider hoisting the
+reciprocal
+Suggestion: Precompute `inv = 1.0 / divisor` before the loop and multiply
+instead
+  417     // Update solution
+  418     for (int i = 0; i < Ny; ++i)
+  419     {
+  420         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 26/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  417     // Update solution
+  418     for (int i = 0; i < Ny; ++i)
+  419     {
+  420         for (int j = 0; j < Nx; ++j)
+
+─ 🔵 Finding 27/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  419     {
+  420         for (int j = 0; j < Nx; ++j)
+  421         {
+  422             u[i * Nx + j] += dt / 6.0 *
+
+─ 🔵 Finding 28/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  528     vOut.precision(5);
+  529     for (int j = 0; j < Nx; ++j)
+  530     {
+  531         for (int i = 0; i < Ny; ++i)
+
+─ 🔵 Finding 29/29 — examples/real_world_2dshallowwater/SerialSolver/serial.c… ─
+Message:    Inner loop without #pragma omp simd — vectorization not guaranteed
+Suggestion: Add `#pragma omp simd` (or `#pragma GCC ivdep`) before the loop
+  530     {
+  531         for (int i = 0; i < Ny; ++i)
+  532         {
+  533             vOut << setw(15) << i * dx << setw(15) << j * dy << setw(15) <
+
+Summary: 🟠 1 high  🟡 4 medium  🔵 24 low

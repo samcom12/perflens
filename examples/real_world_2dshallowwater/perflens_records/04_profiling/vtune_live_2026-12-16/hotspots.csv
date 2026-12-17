@@ -1,0 +1,13 @@
+Function	CPU Time	CPU Time:Effective Time	CPU Time:Spin Time	CPU Time:Overhead Time	Module	Function (Full)	Source File	Start Address
+SpatialDiscretisation	37.747194	37.747194	0.0	0.0	baseline_serial	SpatialDiscretisation(double*, int, int, double, double, char, double*)	[Unknown]	0x408620
+Evaluate_fh	2.120662	2.120662	0.0	0.0	baseline_serial	Evaluate_fh(double*, double*, double*, int, int, double, double, double*)	[Unknown]	0x408f20
+dcopy_k_SKYLAKEX	2.060932	2.060932	0.0	0.0	libopenblas.so.0	dcopy_k_SKYLAKEX	[Unknown]	0x1411800
+Evaluate_fu	0.840259	0.840259	0.0	0.0	baseline_serial	Evaluate_fu(double*, double*, double*, int, int, double, double, double*)	[Unknown]	0x408930
+_int_free	0.770154	0.770154	0.0	0.0	libc.so.6	_int_free	[Unknown]	0x982a0
+Evaluate_fv	0.769995	0.769995	0.0	0.0	baseline_serial	Evaluate_fv(double*, double*, double*, int, int, double, double, double*)	[Unknown]	0x408c20
+daxpy_k_SKYLAKEX	0.610288	0.610288	0.0	0.0	libopenblas.so.0	daxpy_k_SKYLAKEX	[Unknown]	0x1411480
+std::ostream::_M_insert<double>	0.539958	0.539958	0.0	0.0	libstdc++.so.6	std::ostream::_M_insert<double>(double)	ostream.tcc	0x14fa20
+main	0.470279	0.470279	0.0	0.0	baseline_serial	main	[Unknown]	0x405d30
+std::ostream::flush	0.200065	0.200065	0.0	0.0	libstdc++.so.6	std::ostream::flush(void)	ostream.tcc	0x14dc80
+operator new	0.080224	0.080224	0.0	0.0	libstdc++.so.6	operator new(unsigned long)	new_op.cc	0xad80b
+std::ostream::put	0.009990	0.009990	0.0	0.0	libstdc++.so.6	std::ostream::put(char)	ostream.tcc	0x14dff0

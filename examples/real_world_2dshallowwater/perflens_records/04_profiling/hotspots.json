@@ -1,0 +1,9 @@
+{
+  "tool": "vtune",
+  "source": "examples/real_world_2dshallowwater/build/output/hotspots.csv",
+  "report_path": null,
+  "total_time_ms": 0.0,
+  "hotspots": [],
+  "roofline_points": [],
+  "raw_metadata": {}
+}

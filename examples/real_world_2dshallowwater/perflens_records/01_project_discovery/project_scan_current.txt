@@ -1,0 +1,16 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Project Scan  examples/real_world_2dshallowwater                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Project: real_world_2dshallowwater
+  Root        : examples/real_world_2dshallowwater
+  Build system: cmake
+  Source files: 4
+  Languages   : c=2  cpp=4
+  Total lines : 1,530
+
+Shared headers (1):
+  Comm.h — included by 4 files
+Graph →
+examples/real_world_2dshallowwater/perflens_records/01_project_discovery/project
+_graph_current.json

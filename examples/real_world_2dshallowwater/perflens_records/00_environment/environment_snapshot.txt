@@ -1,0 +1,67 @@
+2026-12-16T15:52:45+05:30
+=== main repository ===
+perflens-case-study
+73f6a506763a02481d19eb3cf19147fd3697d6fd
+ M examples/project_hello/perflens_patches/src/flux.c
+?? CMakeFiles/
+?? docs/CDAC_DEMO_EXECUTION_GUIDE.md
+?? examples/perflens_case_study/benchmark_675430.err
+?? examples/perflens_case_study/benchmark_675430.out
+?? examples/perflens_case_study/benchmark_results_675430.csv
+?? examples/perflens_case_study/build_corrected/
+?? examples/perflens_case_study/build_followup_tile16/
+?? examples/perflens_case_study/build_followup_tile32/
+?? examples/perflens_case_study/build_followup_tile64/
+?? examples/perflens_case_study/build_followup_tile8/
+?? examples/perflens_case_study/compiler_feedback.json
+?? examples/perflens_case_study/followup.slurm
+?? examples/perflens_case_study/followup_results_675449.csv
+?? examples/perflens_case_study/followup_results_675450.csv
+?? examples/perflens_case_study/followup_results_675452.csv
+?? examples/perflens_case_study/project_graph.json
+?? examples/perflens_case_study/scan_cpp.json
+?? examples/perflens_case_study/scan_fortran.json
+?? examples/perflens_case_study/scan_python.json
+?? examples/perflens_case_study/src/kernels_optimized.c
+?? examples/perflens_case_study/vectorization_tile16.txt
+?? examples/perflens_case_study/vectorization_tile32.txt
+?? examples/perflens_case_study/vectorization_tile64.txt
+?? examples/perflens_case_study/vectorization_tile8.txt
+?? examples/real_world_2dshallowwater/
+?? paper/
+?? perflens_paper_results_prebuilt_20261111_140900/
+?? prebuilt_heat_binaries_gcc8_20261111/
+?? run_followup_evaluation.sh
+?? run_full_evaluation.sh
+?? scripts/perflens_paper_results.sh
+?? shallow-bench-711435.out
+?? shallow-bench-711439.out
+?? slurm-702761.out
+?? slurm-702769.out
+?? slurm-702779.out
+?? slurm-702791.out
+73f6a50 Improve project optimization and validation pipeline
+f2c4f19 fix heat diffusion kernels and add HPC benchmark
+7476d9f test: complete case study validation and parser regressions
+ab3818e fix: scope project patch application to current plan
+42baf5a test: cover real project optimizer patch materialization
+=== benchmark repository ===
+master
+4eb808d77bb0ee5f0ef62b829a5a504660ffb973
+?? perflens_patches/
+?? perflens_records/
+?? validation/
+4eb808d Update README.md
+a768728 Folder for parallel solver
+d4a4fe5 Added folder for profiling results
+3d5cd12 Added header to source code files
+4a66c16 Stop tracking .DS_Store
+=== PerfLens ===
+perflens 0.1.0
+0.1.0
+=== tools ===
+cmake version 3.26.5
+gcc (GCC) 8.5.0 20210514 (Red Hat 8.5.0-28)
+g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-28)
+=== module VTune ===
+   compiler/oneapi-2025/vtune/2025.0

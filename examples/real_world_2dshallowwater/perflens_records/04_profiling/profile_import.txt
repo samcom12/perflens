@@ -1,0 +1,10 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Profiler [VTUNE]                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Profile Summary (VTUNE)
+  Total time: 0.0 ms
+  Hotspots:   0
+  No hotspot data available.
+Profile →
+examples/real_world_2dshallowwater/perflens_records/04_profiling/hotspots.json

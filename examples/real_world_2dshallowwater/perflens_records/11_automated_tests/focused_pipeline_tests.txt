@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.0, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/parikshit/perflens_work/source/perflens
+configfile: pyproject.toml
+collected 107 items / 75 deselected / 32 selected
+
+tests/unit/project/test_project.py .........s...                         [ 40%]
+tests/unit/project/test_profile_attribution.py ....                      [ 53%]
+tests/unit/test_cli.py ...............                                   [100%]
+
+================= 31 passed, 1 skipped, 75 deselected in 0.59s =================

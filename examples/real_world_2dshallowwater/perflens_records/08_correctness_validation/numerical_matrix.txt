@@ -1,0 +1,6 @@
+srun: job 711642 queued and waiting for resources
+srun: job 711642 has been allocated resources
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+ModuleNotFoundError: No module named 'numpy'
+srun: error: rscn460: task 0: Exited with exit code 1

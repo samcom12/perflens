@@ -1,0 +1,71 @@
+--- examples/real_world_2dshallowwater/SerialSolver/serial.cpp	2026-12-08 18:40:24.000000000 +0530
++++ examples/real_world_2dshallowwater/perflens_patches/SerialSolver/serial.cpp	2026-12-08 22:10:24.000000000 +0530
+@@ -29,6 +29,7 @@
+ void SetInitialConditions(double *u, double *v, double *h, double *h0, int Nx,
+                           int Ny, int ic, double dx, double dy)
+ {
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -70,6 +71,8 @@
+     {
+         double px = 1.0 / dx;
+ 
++        #pragma omp parallel for schedule(static) if(((Nx) * (Ny)) >= 1024)
++
+         for (int j = 0; j < Nx; ++j)
+         {
+ 
+@@ -89,6 +92,8 @@
+     {
+         double py = 1.0 / dy;
+ 
++        #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
++
+         for (int i = 0; i < Ny; ++i)
+         {
+ 
+@@ -162,6 +167,8 @@
+     SpatialDiscretisation(u, Nx, Ny, dx, dy, 'y', deriuy);
+     SpatialDiscretisation(h, Nx, Ny, dx, dy, 'x', derihx);
+ 
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
++
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -189,6 +196,8 @@
+     SpatialDiscretisation(v, Nx, Ny, dx, dy, 'y', derivy);
+     SpatialDiscretisation(h, Nx, Ny, dx, dy, 'y', derihy);
+ 
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
++
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -213,6 +222,7 @@
+     double *hv = new double[Nx * Ny];
+ 
+     // find hu and hv
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -225,6 +235,8 @@
+     SpatialDiscretisation(hu, Nx, Ny, dx, dy, 'x', derihux);
+     SpatialDiscretisation(hv, Nx, Ny, dx, dy, 'y', derihvy);
+ 
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
++
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -415,6 +427,7 @@
+ 
+     // yn+1 = yn + 1/6*(k1+2*k2+2*k3+k4)*dt
+     // Update solution
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)

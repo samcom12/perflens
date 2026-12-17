@@ -1,0 +1,37 @@
+{
+  "target": "test1",
+  "source": "SerialSolver/serial.cpp",
+  "standalone": true,
+  "output_file": "output.txt",
+  "timeout_seconds": 300,
+  "environment": {
+    "OMP_NUM_THREADS": "8",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "cases": [
+    {
+      "name": "ic1_100",
+      "run_command": ["{binary}", "--dt", "0.1", "--T", "1", "--Nx", "100", "--Ny", "100", "--ic", "1"]
+    },
+    {
+      "name": "ic2_100",
+      "run_command": ["{binary}", "--dt", "0.1", "--T", "1", "--Nx", "100", "--Ny", "100", "--ic", "2"]
+    },
+    {
+      "name": "ic3_100",
+      "run_command": ["{binary}", "--dt", "0.1", "--T", "1", "--Nx", "100", "--Ny", "100", "--ic", "3"]
+    },
+    {
+      "name": "ic4_100",
+      "run_command": ["{binary}", "--dt", "0.1", "--T", "1", "--Nx", "100", "--Ny", "100", "--ic", "4"]
+    },
+    {
+      "name": "square_200",
+      "run_command": ["{binary}", "--dt", "0.05", "--T", "0.5", "--Nx", "200", "--Ny", "200", "--ic", "1"]
+    },
+    {
+      "name": "square_500",
+      "run_command": ["{binary}", "--dt", "0.01", "--T", "1", "--Nx", "500", "--Ny", "500", "--ic", "1"]
+    }
+  ]
+}

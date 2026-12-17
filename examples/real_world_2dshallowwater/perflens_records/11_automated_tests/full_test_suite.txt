@@ -1,0 +1,110 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.0, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/parikshit/perflens_work/source/perflens
+configfile: pyproject.toml
+collected 395 items
+
+tests/integration/test_pipeline.py .........s                            [  2%]
+tests/unit/project/test_build_configuration.py ..                        [  3%]
+tests/unit/project/test_profile_attribution.py ....                      [  4%]
+tests/unit/project/test_project.py ..............s...................... [ 13%]
+..sss..........                                                          [ 17%]
+tests/unit/test_backends_and_rules.py ...................FFFF........... [ 25%]
+.....................................                                    [ 35%]
+tests/unit/test_cli.py ................................................. [ 47%]
+..                                                                       [ 48%]
+tests/unit/test_compiler_autotuner.py .................................. [ 56%]
+                                                                         [ 56%]
+tests/unit/test_correctness_fixes.py ................................... [ 65%]
+...                                                                      [ 66%]
+tests/unit/test_hardware.py ..............................               [ 73%]
+tests/unit/test_optimizer.py ......................                      [ 79%]
+tests/unit/test_profiler.py .............................                [ 86%]
+tests/unit/test_scanner.py ..................................            [ 95%]
+tests/unit/test_source_regions.py ..                                     [ 95%]
+tests/unit/test_validator.py ................                            [100%]
+
+=================================== FAILURES ===================================
+___________________ TestOpenMPSIMDRule.test_applies_simd_hw ____________________
+
+self = <tests.unit.test_backends_and_rules.TestOpenMPSIMDRule object at 0x7f9042c79610>
+hw_a100 = HardwareProfile(profile_id='a100', name='NVIDIA A100 80GB SXM4 Node', vendor='nvidia', arch='ampere', cores_per_socket...-ffast-math', '-mavx512f'], notes='CDAC Param Prabha cluster node. Use -gpu=cc80 with nvc for OpenMP offload to A100.')
+
+    def test_applies_simd_hw(self, hw_a100):
+        from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
+        r   = OpenMPSIMDRule()
+        ctx = _make_ctx(C_SIMD_INNER, "c", hw_a100)
+>       assert r.applies(ctx)
+E       AssertionError: assert False
+E        +  where False = applies(RuleContext(source='void nested(double *a, double *b, int n, int m) {\n    for (int i = 0; i < n; i++) {\n        for ...='CDAC Param Prabha cluster node. Use -gpu=cc80 with nvc for OpenMP offload to A100.'), findings=[], profile_data=None))
+E        +    where applies = <perflens.optimizer.rules.c_rules.OpenMPSIMDRule object at 0x7f8fc46f19d0>.applies
+
+tests/unit/test_backends_and_rules.py:241: AssertionError
+_________________ TestOpenMPSIMDRule.test_inserts_simd_pragma __________________
+
+self = <tests.unit.test_backends_and_rules.TestOpenMPSIMDRule object at 0x7f9042cb02c0>
+hw_a100 = HardwareProfile(profile_id='a100', name='NVIDIA A100 80GB SXM4 Node', vendor='nvidia', arch='ampere', cores_per_socket...-ffast-math', '-mavx512f'], notes='CDAC Param Prabha cluster node. Use -gpu=cc80 with nvc for OpenMP offload to A100.')
+
+    def test_inserts_simd_pragma(self, hw_a100):
+        from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
+        r   = OpenMPSIMDRule()
+        ctx = _make_ctx(C_SIMD_INNER, "c", hw_a100)
+        result = r.apply(ctx)
+>       assert result is not None
+E       assert None is not None
+
+tests/unit/test_backends_and_rules.py:248: AssertionError
+______ TestOpenMPSIMDRule.test_only_inserts_before_innermost_nested_loop _______
+
+self = <tests.unit.test_backends_and_rules.TestOpenMPSIMDRule object at 0x7f9042cb05c0>
+hw_a100 = HardwareProfile(profile_id='a100', name='NVIDIA A100 80GB SXM4 Node', vendor='nvidia', arch='ampere', cores_per_socket...-ffast-math', '-mavx512f'], notes='CDAC Param Prabha cluster node. Use -gpu=cc80 with nvc for OpenMP offload to A100.')
+
+    def test_only_inserts_before_innermost_nested_loop(self, hw_a100):
+        from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
+
+        source = textwrap.dedent("""\
+            void nested(double *a, int n, int m) {
+                for (int i = 0; i < n; ++i) {
+                    for (int j = 0; j < m; ++j) {
+                        a[i * m + j] = 1.0;
+                    }
+                }
+            }
+        """)
+        result = OpenMPSIMDRule().apply(_make_ctx(source, "c", hw_a100))
+
+>       assert result is not None
+E       assert None is not None
+
+tests/unit/test_backends_and_rules.py:266: AssertionError
+____ TestOpenMPSIMDRule.test_triple_nested_loop_only_gets_innermost_pragma _____
+
+self = <tests.unit.test_backends_and_rules.TestOpenMPSIMDRule object at 0x7f9042cb08c0>
+hw_a100 = HardwareProfile(profile_id='a100', name='NVIDIA A100 80GB SXM4 Node', vendor='nvidia', arch='ampere', cores_per_socket...-ffast-math', '-mavx512f'], notes='CDAC Param Prabha cluster node. Use -gpu=cc80 with nvc for OpenMP offload to A100.')
+
+    def test_triple_nested_loop_only_gets_innermost_pragma(self, hw_a100):
+        from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
+
+        source = textwrap.dedent("""\
+            void nested(double *a, int n) {
+                for (int i = 0; i < n; ++i) {
+                    for (int j = 0; j < n; ++j) {
+                        for (int k = 0; k < n; ++k) {
+                            a[i] += j + k;
+                        }
+                    }
+                }
+            }
+        """)
+        result = OpenMPSIMDRule().apply(_make_ctx(source, "c", hw_a100))
+
+>       assert result is not None
+E       assert None is not None
+
+tests/unit/test_backends_and_rules.py:294: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_backends_and_rules.py::TestOpenMPSIMDRule::test_applies_simd_hw
+FAILED tests/unit/test_backends_and_rules.py::TestOpenMPSIMDRule::test_inserts_simd_pragma
+FAILED tests/unit/test_backends_and_rules.py::TestOpenMPSIMDRule::test_only_inserts_before_innermost_nested_loop
+FAILED tests/unit/test_backends_and_rules.py::TestOpenMPSIMDRule::test_triple_nested_loop_only_gets_innermost_pragma
+================== 4 failed, 386 passed, 5 skipped in 20.26s ===================

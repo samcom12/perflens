@@ -1,0 +1,57 @@
+
+────────────────────────────────────────────────────────────
+SerialSolver/serial.cpp  +9 -0  (9 lines changed)
+--- a/SerialSolver/serial.cpp
++++ b/SerialSolver/serial.cpp
+@@ -29,6 +29,7 @@
+ void SetInitialConditions(double *u, double *v, double *h, double *h0, int Nx,
+                           int Ny, int ic, double dx, double dy)
+ {
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -162,6 +163,8 @@
+     SpatialDiscretisation(u, Nx, Ny, dx, dy, 'y', deriuy);
+     SpatialDiscretisation(h, Nx, Ny, dx, dy, 'x', derihx);
+
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
++
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -189,6 +192,8 @@
+     SpatialDiscretisation(v, Nx, Ny, dx, dy, 'y', derivy);
+     SpatialDiscretisation(h, Nx, Ny, dx, dy, 'y', derihy);
+
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
++
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -213,6 +218,7 @@
+     double *hv = new double[Nx * Ny];
+
+     // find hu and hv
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+@@ -224,6 +230,8 @@
+
+     SpatialDiscretisation(hu, Nx, Ny, dx, dy, 'x', derihux);
+     SpatialDiscretisation(hv, Nx, Ny, dx, dy, 'y', derihvy);
++
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+
+     for (int i = 0; i < Ny; ++i)
+     {
+@@ -415,6 +423,7 @@
+
+     // yn+1 = yn + 1/6*(k1+2*k2+2*k3+k4)*dt
+     // Update solution
++    #pragma omp parallel for schedule(static) if(((Ny) * (Nx)) >= 1024)
+     for (int i = 0; i < Ny; ++i)
+     {
+         for (int j = 0; j < Nx; ++j)
+

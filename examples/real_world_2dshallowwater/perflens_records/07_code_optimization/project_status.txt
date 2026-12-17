@@ -1,0 +1,12 @@
+                    Patch Status — real_world_2dshallowwater
+╭─────────────────────────────────────┬─────────┬───────────┬──────────────────╮
+│ File                                │ Lang    │  Patched  │ Patch path       │
+├─────────────────────────────────────┼─────────┼───────────┼──────────────────┤
+│ serial.cpp                          │ cpp     │     ✓     │ examples/real_w… │
+│ Comm.cpp                            │ cpp     │     ✓     │ examples/real_w… │
+│ ShallowWater.cpp                    │ cpp     │     —     │                  │
+│ main.cpp                            │ cpp     │     —     │                  │
+╰─────────────────────────────────────┴─────────┴───────────┴──────────────────╯
+
+Total: 2/4 files patched
+Patch dir: examples/real_world_2dshallowwater/perflens_patches

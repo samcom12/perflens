@@ -1,0 +1,33 @@
+{
+  "warmups": 1,
+  "repetitions": 7,
+  "execution_order": "alternated baseline/candidate by trial",
+  "omp_num_threads": 8,
+  "openblas_num_threads": 1,
+  "input": {
+    "dt": 0.01,
+    "T": 1,
+    "Nx": 500,
+    "Ny": 500,
+    "ic": 1
+  },
+  "baseline": {
+    "count": 7,
+    "median": 23.145075,
+    "min": 22.33974,
+    "max": 24.009742,
+    "mean": 23.192350428571423,
+    "stdev": 0.8016679793361791
+  },
+  "candidate": {
+    "count": 7,
+    "median": 22.360499,
+    "min": 20.434294,
+    "max": 23.349221,
+    "mean": 22.282523,
+    "stdev": 0.9650386352229632
+  },
+  "median_speedup": 1.0350875890560403,
+  "job_state": "FAILED only during postprocessing; all 14 measured runs and both warmups completed",
+  "jobid": 711646
+}

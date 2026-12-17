@@ -1,0 +1,108 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Project Optimize  root=examples/real_world_2dshallowwater           │
+│ backend=rules  hw=intel_clx                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+────────────────────────── PerfLens Project Pipeline ───────────────────────────
+  Root    : examples/real_world_2dshallowwater
+  Backend : rules
+  HW      : intel_clx
+  Target  : Intel Xeon Gold 6240R (Cascade Lake)
+─────────────────────────── [1/7] Crawling project… ────────────────────────────
+  Found 6 files  (4 source, 2 headers)
+
+Project: real_world_2dshallowwater
+  Root        : examples/real_world_2dshallowwater
+  Build system: cmake
+  Source files: 4
+  Languages   : c=2  cpp=4
+  Total lines : 1,530
+[2/7] Build skipped (--no-build)
+      Collecting compiler feedback without rebuild…
+  Compiler feedback collected for 4 files
+─────────────────────────────── [3/7] Profiling… ───────────────────────────────
+  Profile: 12 hotspots → 1 files attributed  8 unresolved  total_time=46220ms
+  Unresolved hotspots: dcopy_k_SKYLAKEX, _int_free, daxpy_k_SKYLAKEX,
+std::ostream::_M_insert<double>(double), main
+────────────────────── [4/7] Static analysis (parallel)… ───────────────────────
+
+  Scanned 4 files → 54 total findings
+  Scanner backend: regex-only: 4
+────────────────────── [5/7] Building optimization plan… ───────────────────────
+
+Optimization Plan  backend=rules  phases=1  files=1  coverage=89.7% CPU
+
+  Phase 0  Top-3 hotspot files
+    SerialSolver/serial.cpp  hotspot=89.7%  priority=56.8
+                     Project Files — Optimization Priority
+╭────────────────────────────────┬─────┬───────┬───────┬───────┬───────┬───────╮
+│                                │     │       │       │       │   Cmp │       │
+│ File                           │ La… │ Hots… │ Prio… │ Find… │ Miss… │ Opti… │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ SerialSolver/serial.cpp        │ cpp │ 89.7% │  56.8 │    29 │     0 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ ParallelSolver/ShallowWater.c… │ cpp │  0.0% │   2.0 │    23 │     0 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ ParallelSolver/Comm.cpp        │ cpp │  0.0% │   0.0 │     2 │     0 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ ParallelSolver/main.cpp        │ cpp │  0.0% │   0.0 │     0 │     0 │   —   │
+╰────────────────────────────────┴─────┴───────┴───────┴───────┴───────┴───────╯
+────────────────────── [6/7] Optimizing (backend=rules)… ───────────────────────
+  ✓ serial.cpp  10 patches  priority=56.8
+
+Validation: ✓ PASSED
+                               Validation Checks
+╭──────────────────────────────┬────────────┬────────────┬─────────────────────╮
+│ Check                        │ Status     │   Duration │ Details             │
+├──────────────────────────────┼────────────┼────────────┼─────────────────────┤
+│ Compile original             │ ✓ PASS     │      2.55s │ Compiled OK         │
+│                              │            │            │ (/home/apps/spack/… │
+├──────────────────────────────┼────────────┼────────────┼─────────────────────┤
+│ Compile patched              │ ✓ PASS     │      2.56s │ Compiled OK         │
+│                              │            │            │ (/home/apps/spack/… │
+├──────────────────────────────┼────────────┼────────────┼─────────────────────┤
+│ Test suite                   │ — SKIP     │      0.00s │ No test directory   │
+│                              │            │            │ provided            │
+├──────────────────────────────┼────────────┼────────────┼─────────────────────┤
+│ Numerical diff               │ ✓ PASS     │      0.00s │ ic1_100: Max        │
+│                              │            │            │ diff=0.00e+00 ≤     │
+│                              │            │            │ tol=1.0e-06 (50000  │
+│                              │            │            │ values); ic2_100:   │
+│                              │            │            │ Max diff=0.00e+00 ≤ │
+│                              │            │            │ tol=1.0e-06 (50000  │
+│                              │            │            │ values); ic3_100:   │
+│                              │            │            │ Max diff=0.00e+00 ≤ │
+│                              │            │            │ tol=1.0e-06 (50000  │
+│                              │            │            │ values); ic4_100:   │
+│                              │            │            │ Max diff=0.00e+00 ≤ │
+│                              │            │            │ tol=1.0e-06 (50000  │
+│                              │            │            │ values);            │
+│                              │            │            │ square_200: Max     │
+│                              │            │            │ diff=0.00e+00 ≤     │
+│                              │            │            │ tol=1.0e-06 (200000 │
+│                              │            │            │ values);            │
+│                              │            │            │ square_500: Max     │
+│                              │            │            │ diff=0.00e+00 ≤     │
+│                              │            │            │ tol=1.0e-06         │
+│                              │            │            │ (1250000 values)    │
+├──────────────────────────────┼────────────┼────────────┼─────────────────────┤
+│ Diff sanity                  │ ✓ PASS     │      0.00s │ 13 lines changed    │
+│                              │            │            │ (2% of 545 total)   │
+╰──────────────────────────────┴────────────┴────────────┴─────────────────────╯
+
+Max numerical diff: 0.00e+00  (tolerance=1.0e-06)
+  ✓ Validated: serial.cpp
+
+[7/7] Patches in examples/real_world_2dshallowwater/perflens_patches (run with
+--apply to write back)
+───────────────────────── Project Optimization Summary ─────────────────────────
+  Files optimized : 1
+  Files validated : 1
+  Files failed    : 0
+  Files unverified: 0
+  Patches generated: 10
+  Patch files preserved: 1
+  Patches passed validation: 10
+  Patches rejected: 0
+  Patches unverified: 0
+  Patches retained : 10
+  Duration        : 52.5s

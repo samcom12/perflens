@@ -1,0 +1,48 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Project Optimize  root=examples/real_world_2dshallowwater           │
+│ backend=rules  hw=intel_clx                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+────────────────────────── PerfLens Project Pipeline ───────────────────────────
+  Root    : examples/real_world_2dshallowwater
+  Backend : rules
+  HW      : intel_clx
+  Target  : Intel Xeon Gold 6240R (Cascade Lake)
+─────────────────────────── [1/7] Crawling project… ────────────────────────────
+  Found 6 files  (4 source, 2 headers)
+
+Project: real_world_2dshallowwater
+  Root        : examples/real_world_2dshallowwater
+  Build system: cmake
+  Source files: 4
+  Languages   : c=2  cpp=4
+  Total lines : 1,530
+[2/7] Build skipped (--no-build)
+      Collecting compiler feedback without rebuild…
+  Compiler feedback collected for 4 files
+─────────────────────────────── [3/7] Profiling… ───────────────────────────────
+  Profile: 35 hotspots → 0 files attributed  35 unresolved  total_time=660ms
+  Unresolved hotspots: sched_yield, [Outside any known module], read, __close,
+recvmsg
+────────────────────── [4/7] Static analysis (parallel)… ───────────────────────
+
+  Scanned 4 files → 54 total findings
+────────────────────── [5/7] Building optimization plan… ───────────────────────
+
+Optimization Plan  backend=rules  phases=1  files=1  coverage=0.0% CPU
+
+  Phase 0  High-priority files (score ≥ 3.0)
+    SerialSolver/serial.cpp  hotspot=0.0%  priority=3.0
+                     Project Files — Optimization Priority
+╭────────────────────────────────┬─────┬───────┬───────┬───────┬───────┬───────╮
+│                                │     │       │       │       │   Cmp │       │
+│ File                           │ La… │ Hots… │ Prio… │ Find… │ Miss… │ Opti… │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ SerialSolver/serial.cpp        │ cpp │  0.0% │   3.0 │    29 │     0 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ ParallelSolver/ShallowWater.c… │ cpp │  0.0% │   2.0 │    23 │     0 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ ParallelSolver/Comm.cpp        │ cpp │  0.0% │   0.0 │     2 │     0 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ ParallelSolver/main.cpp        │ cpp │  0.0% │   0.0 │     0 │     0 │   —   │
+╰────────────────────────────────┴─────┴───────┴───────┴───────┴───────┴───────╯
+Dry run — stopping before optimization.
