@@ -93,6 +93,17 @@ def _has_reduction(body: str) -> bool:
     return bool(_REDUCTION_OP.search(body))
 
 
+def _has_array_reduction(body: str, loop_var: str) -> bool:
+    """Detect compound writes to an array element within this loop."""
+    pattern = re.compile(
+        r"\b(?P<array>[A-Za-z_]\w*)\s*\[\s*(?P<index>[^\]]+)\s*\]\s*"
+        r"(?:\+=|-=|\|=|&=|\^=)"
+    )
+    for match in pattern.finditer(body):
+        return True
+    return False
+
+
 _ARRAY_ACCESS = re.compile(
     r"\b(?P<array>[A-Za-z_]\w*)\s*\[\s*(?P<index>[^\]]+)\s*\]"
 )
@@ -410,8 +421,47 @@ _SIMD_DIRECTIVE = re.compile(
 
 def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
     """Return safe innermost for-loop insertion points from an in-memory AST."""
+    def regex_fallback() -> list[tuple[int, str]]:
+        if _SIMD_DIRECTIVE.search(ctx.source):
+            return []
+        if ctx.source.count("{") != ctx.source.count("}") or ctx.source.count("(") != ctx.source.count(")") :
+            return []
+
+        loops: list[tuple[int, re.Match, int, int]] = []
+        for match in re.finditer(
+            r"^(?P<indent>[ \t]*)for\s*\([^;]+;[^;]+;[^)]*\)",
+            ctx.source,
+            re.MULTILINE,
+        ):
+            brace = ctx.source.find("{", match.end())
+            if brace == -1:
+                continue
+            end, body = _brace_block_after(ctx.source, brace)
+            loops.append((match.start(), match, brace, end))
+
+        eligible: list[tuple[int, str]] = []
+        for start, match, brace, end in loops:
+            has_nested_loop = any(
+                start != other_start and brace < other_start < end
+                for other_start, _other_match, _other_brace, _other_end in loops
+            )
+            if has_nested_loop:
+                continue
+            body = ctx.source[brace:end + 1]
+            var_match = re.search(r"\b(?:int|long|size_t|uint\w*)\s+(?P<var>\w+)\s*=", match.group(0))
+            loop_var = var_match.group("var") if var_match else ""
+            if _has_reduction(body) or _has_loop_carried_dependency(body, loop_var):
+                continue
+            if _has_array_reduction(body, loop_var):
+                continue
+            if _has_stream_output(ctx.source, body):
+                continue
+            lineno = ctx.source[:match.start()].count("\n") + 1
+            eligible.append((lineno, match.group("indent")))
+        return eligible
+
     if not _CLANG_AVAILABLE or cx is None:
-        return None
+        return regex_fallback()
 
     # Conservative safety policy: don't add SIMD directives to a file that
     # already contains a SIMD-related directive. Its nesting scope may be
@@ -433,9 +483,9 @@ def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
         )
         error_severity = getattr(cx.Diagnostic, "Error", 3)
         if any(diagnostic.severity >= error_severity for diagnostic in translation_unit.diagnostics):
-            return None
+            return regex_fallback()
     except Exception:
-        return None
+        return regex_fallback()
 
     try:
         main_file = translation_unit.get_file(str(ctx.path))
@@ -485,6 +535,22 @@ def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
         if any(ancestor.extent.start.line in existing_simd_lines for ancestor in ancestors):
             continue
         line = source_lines[line_number - 1]
+        loop_var_match = re.search(
+            r"\b(?:int|long|size_t|uint\w*)\s+(?P<var>\w+)\s*=",
+            line,
+        )
+        loop_var = loop_var_match.group("var") if loop_var_match else ""
+        header_pos = sum(len(source_line) + 1 for source_line in source_lines[:line_number - 1])
+        brace = ctx.source.find("{", header_pos)
+        if brace != -1:
+            end, body = _brace_block_after(ctx.source, brace)
+            if (
+                _has_reduction(body)
+                or _has_loop_carried_dependency(body, loop_var)
+                or _has_stream_output(ctx.source, body)
+                or _has_array_reduction(body, loop_var)
+            ):
+                continue
         eligible.append((line_number, line[: len(line) - len(line.lstrip())]))
     return eligible
 

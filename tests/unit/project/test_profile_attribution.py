@@ -106,3 +106,50 @@ def test_profile_does_not_guess_ambiguous_basename(tmp_path: Path):
     )
 
     assert result is None
+
+
+def test_profile_attributes_unique_function_when_vtune_source_is_unknown(tmp_path: Path):
+    root = tmp_path / "project"
+    source_path = root / "SerialSolver" / "serial.cpp"
+    source_path.parent.mkdir(parents=True)
+    source_path.write_text(
+        "void SpatialDiscretisation(double *u, int Nx, int Ny) {\n"
+        "    return;\n"
+        "}\n"
+    )
+    source_file = SourceFile(source_path, "cpp")
+    matches = {source_path.resolve(): source_file}
+
+    result = ProjectPipeline._resolve_hotspot_source(
+        "[Unknown]",
+        None,
+        root.resolve(),
+        matches,
+        {},
+        "SpatialDiscretisation",
+    )
+
+    assert result is source_file
+
+
+def test_profile_does_not_guess_duplicate_or_external_function(tmp_path: Path):
+    root = tmp_path / "project"
+    source_a = root / "a" / "kernel.cpp"
+    source_b = root / "b" / "kernel.cpp"
+    source_a.parent.mkdir(parents=True)
+    source_b.parent.mkdir(parents=True)
+    source_a.write_text("void kernel(int n) { }\n")
+    source_b.write_text("void kernel(int n) { }\n")
+    file_a = SourceFile(source_a, "cpp")
+    file_b = SourceFile(source_b, "cpp")
+    matches = {source_a.resolve(): file_a, source_b.resolve(): file_b}
+
+    duplicate = ProjectPipeline._resolve_hotspot_source(
+        "[Unknown]", None, root.resolve(), matches, {}, "kernel",
+    )
+    external = ProjectPipeline._resolve_hotspot_source(
+        "[Unknown]", None, root.resolve(), matches, {}, "_int_free",
+    )
+
+    assert duplicate is None
+    assert external is None

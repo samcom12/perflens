@@ -418,6 +418,24 @@ def test_project_status_no_patches(example_project):
     result = runner.invoke(app, ["project", "status", str(example_project)])
     assert result.exit_code == 0
 
+def test_project_status_unchanged_candidate_not_patched(tmp_path):
+    root = tmp_path / "project"
+    source = root / "src"
+    source.mkdir(parents=True)
+    original = source / "solver.c"
+    original.write_text("int solver(void) { return 1; }\n")
+
+    patch = tmp_path / "patches" / "src" / "solver.c"
+    patch.parent.mkdir(parents=True)
+    patch.write_text(original.read_text())
+
+    result = runner.invoke(app, [
+        "project", "status", str(root),
+        "--patch-dir", str(tmp_path / "patches"),
+    ])
+    assert result.exit_code == 0
+    assert "0/1 files patched" in result.output
+
 def test_project_diff_no_patches(example_project):
     if not example_project.exists():
         pytest.skip("example project not present")

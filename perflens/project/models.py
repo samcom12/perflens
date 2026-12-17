@@ -87,6 +87,7 @@ class SourceFile:
     hotspot_pct:        float = 0.0   # % of total CPU time spent here
     hotspot_lines:      list[int] = field(default_factory=list)
     scanner_findings:   list[Any]  = field(default_factory=list)   # list[Finding]
+    scanner_backend:    Optional[str] = None
     compiler_feedback:  Optional[Any] = None   # CompilerFeedbackReport
     optimized_source:   Optional[str] = None
     optimization_patches: list[Any] = field(default_factory=list)
@@ -128,6 +129,7 @@ class SourceFile:
             "priority_score": self.priority_score,
             "includes":       [str(p) for p in self.includes],
             "findings":       len(self.scanner_findings),
+            "scanner_backend": self.scanner_backend,
             "compiler_misses": self.compiler_feedback.missed_vectorization_count
                                if self.compiler_feedback else 0,
             "optimized":      self.optimized_source is not None,

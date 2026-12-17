@@ -202,17 +202,35 @@ class ProjectOptimizer:
         command = run_config.get("run_command")
         compare_regex = run_config.get("compare_regex")
         output_file = run_config.get("output_file")
+        cases = run_config.get("cases")
         if not isinstance(target, str) or not target:
             raise ValueError("Project validation configuration requires a target name")
-        if (
-            not isinstance(command, list)
-            or not command
-            or not all(isinstance(item, str) for item in command)
-            or not any("{binary}" in item for item in command)
-        ):
-            raise ValueError(
-                "Project validation run_command must be a string array containing {binary}"
-            )
+        if cases is not None:
+            if not isinstance(cases, list) or not cases:
+                raise ValueError("Project validation cases must be a non-empty array")
+            for case in cases:
+                if not isinstance(case, dict):
+                    raise ValueError("Each project validation case must be an object")
+                case_command = case.get("run_command")
+                if (
+                    not isinstance(case_command, list)
+                    or not case_command
+                    or not all(isinstance(item, str) for item in case_command)
+                    or not any("{binary}" in item for item in case_command)
+                ):
+                    raise ValueError(
+                        "Each project validation case run_command must be a string array containing {binary}"
+                    )
+        else:
+            if (
+                not isinstance(command, list)
+                or not command
+                or not all(isinstance(item, str) for item in command)
+                or not any("{binary}" in item for item in command)
+            ):
+                raise ValueError(
+                    "Project validation run_command must be a string array containing {binary}"
+                )
         if (
             (compare_regex is not None and (
                 not isinstance(compare_regex, str) or not compare_regex

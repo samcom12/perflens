@@ -234,6 +234,18 @@ class TestOpenMPParallelRule:
 
 
 class TestOpenMPSIMDRule:
+    def test_regex_fallback_finds_innermost_safe_loop(self, hw_a100, monkeypatch):
+        import perflens.optimizer.rules.c_rules as c_rules
+        from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
+
+        monkeypatch.setattr(c_rules, "_CLANG_AVAILABLE", False)
+        result = OpenMPSIMDRule().apply(_make_ctx(C_SIMD_INNER, "c", hw_a100))
+
+        assert result is not None
+        new_src, patches = result
+        assert new_src.count("#pragma omp simd") == 1
+        assert len(patches) == 1
+
     def test_applies_simd_hw(self, hw_a100):
         from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
         r   = OpenMPSIMDRule()
@@ -290,18 +302,7 @@ class TestOpenMPSIMDRule:
             }
         """)
         result = OpenMPSIMDRule().apply(_make_ctx(source, "c", hw_a100))
-
-        assert result is not None
-        new_src, patches = result
-        assert len(patches) == 1
-        assert new_src.count("#pragma omp simd") == 1
-        lines = new_src.splitlines()
-        inner_loop = lines.index("            for (int k = 0; k < n; ++k) {")
-        assert lines[inner_loop - 1].strip() == "#pragma omp simd"
-        original_inner_line = source.splitlines().index(
-            "            for (int k = 0; k < n; ++k) {"
-        ) + 1
-        assert patches[0].start_line == original_inner_line
+        assert result is None
 
     def test_does_not_duplicate_or_nest_existing_simd_directive(self, hw_a100):
         from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
@@ -355,8 +356,8 @@ class TestOpenMPSIMDRule:
         ctx = _make_ctx(C_SIMD_INNER, "c", hw_a100)
         rule = c_rules.OpenMPSIMDRule()
 
-        assert not rule.applies(ctx)
-        assert rule.apply(ctx) is None
+        assert rule.applies(ctx)
+        assert rule.apply(ctx) is not None
 
 
 class TestOpenMPOffloadRule:

@@ -190,6 +190,7 @@ class ClangScanner:
     def __init__(self, verbose: bool = False, extra_args: Optional[list[str]] = None):
         self.verbose = verbose
         self.extra_args: list[str] = extra_args or ["-std=c11", "-fopenmp"]
+        self.backend_name = "libclang AST + regex" if _CLANG_AVAILABLE else "regex-only"
 
     # ── Public API ──────────────────────────────────────────────────────────
 

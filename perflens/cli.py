@@ -543,7 +543,15 @@ def project_status(
     for sf in graph.source_files:
         rel         = sf.path.relative_to(root)
         patch_path  = pd / rel
-        has_patch   = patch_path.exists()
+        has_patch = False
+        if patch_path.exists():
+            try:
+                has_patch = (
+                    patch_path.read_text(errors="replace")
+                    != sf.path.read_text(errors="replace")
+                )
+            except OSError:
+                has_patch = False
         if has_patch:
             patched += 1
         table.add_row(

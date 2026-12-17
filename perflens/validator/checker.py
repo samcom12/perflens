@@ -78,10 +78,23 @@ class PatchValidator:
         if run_config:
             configured_target = self._build_targets.get(run_config.get("target"))
             if configured_target:
-                compile_command = (
-                    configured_target.compile_commands.get(original.resolve())
-                    or compile_command
+                source_config = run_config.get("source")
+                source_matches = (
+                    source_config is not None
+                    and original.as_posix().endswith(
+                        "/" + str(source_config).lstrip("/")
+                    )
                 )
+                if source_matches:
+                    compile_command = next(
+                        iter(configured_target.compile_commands.values()),
+                        compile_command,
+                    )
+                else:
+                    compile_command = (
+                        configured_target.compile_commands.get(original.resolve())
+                        or compile_command
+                    )
         self._compile_command = compile_command
         report = ValidationReport(
             original=original,
@@ -553,7 +566,14 @@ class PatchValidator:
             ), None
 
         compile_command = target.compile_commands.get(original.resolve())
-        if compile_command is None or compile_command.object_file is None:
+        standalone = bool(config.get("standalone"))
+        source_config = config.get("source")
+        if standalone or (
+            isinstance(source_config, str)
+            and original.as_posix().endswith("/" + source_config.lstrip("/"))
+        ):
+            compile_command = next(iter(target.compile_commands.values()), None)
+        if compile_command is None:
             return CheckResult(
                 name=name,
                 status=CheckStatus.SKIP,
@@ -564,14 +584,41 @@ class PatchValidator:
             ), None
 
         run_command = config.get("run_command")
+        cases = config.get("cases")
         compare_regex = config.get("compare_regex")
-        if (
+        if cases is not None:
+            if not isinstance(cases, list) or not cases:
+                return CheckResult(
+                    name=name,
+                    status=CheckStatus.SKIP,
+                    message="Project run configuration requires a non-empty cases array",
+                ), None
+            case_runs = []
+            for case in cases:
+                if not isinstance(case, dict):
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message="Project validation cases must be objects",
+                    ), None
+                case_command = case.get("run_command", run_command)
+                if (
+                    not isinstance(case_command, list)
+                    or not case_command
+                    or not all(isinstance(item, str) for item in case_command)
+                    or not any("{binary}" in item for item in case_command)
+                ):
+                    return CheckResult(
+                        name=name,
+                        status=CheckStatus.SKIP,
+                        message="Case run_command requires a {binary} token",
+                    ), None
+                case_runs.append((case.get("name", f"case-{len(case_runs)+1}"), case_command))
+        elif (
             not isinstance(run_command, list)
             or not run_command
             or not all(isinstance(item, str) for item in run_command)
             or not any("{binary}" in item for item in run_command)
-            or not isinstance(compare_regex, str)
-            or not compare_regex
         ):
             return CheckResult(
                 name=name,
@@ -581,6 +628,8 @@ class PatchValidator:
                     "{binary} token and a numeric compare_regex"
                 ),
             ), None
+        else:
+            case_runs = [("default", run_command)]
 
         import tempfile
 
@@ -622,9 +671,14 @@ class PatchValidator:
                     ), None
 
                 executable = temp_dir / f"{label}.exe"
-                link_args = self._link_arguments(
-                    target, compile_command, obj_path, executable
-                )
+                if standalone:
+                    link_args = self._standalone_link_arguments(
+                        target, compile_command, obj_path, executable
+                    )
+                else:
+                    link_args = self._link_arguments(
+                        target, compile_command, obj_path, executable
+                    )
                 if link_args is None:
                     return CheckResult(
                         name=name,
@@ -661,31 +715,6 @@ class PatchValidator:
                 executables.append(executable)
 
             configured_working_directory = config.get("working_directory")
-            if configured_working_directory is not None:
-                working_directory = Path(configured_working_directory)
-                if not working_directory.is_absolute():
-                    working_directory = target.directory / working_directory
-                if not working_directory.is_dir():
-                    return CheckResult(
-                        name=name,
-                        status=CheckStatus.SKIP,
-                        message=(
-                            "Configured working directory is unavailable: "
-                            f"{working_directory}"
-                        ),
-                    ), None
-                working_directories = [
-                    working_directory,
-                    working_directory,
-                ]
-            else:
-                working_directories = [
-                    temp_dir / "baseline-run",
-                    temp_dir / "candidate-run",
-                ]
-                for directory in working_directories:
-                    directory.mkdir()
-
             environment = dict(os.environ)
             configured_environment = config.get("environment", {})
             if not isinstance(configured_environment, dict):
@@ -699,55 +728,64 @@ class PatchValidator:
                 for key, value in configured_environment.items()
             })
 
-            output_text: list[str] = []
+            case_outputs: list[tuple[str, str, str]] = []
             output_file = config.get("output_file")
             timeout = int(config.get("timeout_seconds", self.timeout))
-            for executable, run_directory in zip(executables, working_directories):
-                command = [
-                    item.replace("{binary}", str(executable))
-                    for item in run_command
-                ]
-                try:
-                    process = subprocess.run(
-                        command,
-                        cwd=run_directory,
-                        env=environment,
-                        capture_output=True,
-                        text=True,
-                        timeout=timeout,
-                    )
-                except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
-                    return CheckResult(
-                        name=name,
-                        status=CheckStatus.SKIP,
-                        message=f"Configured project run unavailable: {exc}",
-                    ), None
-                if process.returncode:
-                    return CheckResult(
-                        name=name,
-                        status=CheckStatus.SKIP,
-                        message=(
-                            f"Configured {target_name!r} run exited "
-                            f"with status {process.returncode}"
-                        ),
-                        stderr=process.stderr[-1500:],
-                    ), None
-                if output_file:
-                    output_path = run_directory / output_file
-                    if not output_path.is_file():
+            for case_name, case_command in case_runs:
+                case_outputs_pair: list[str] = []
+                for label, executable in zip(("baseline", "candidate"), executables):
+                    if configured_working_directory is not None:
+                        configured = Path(configured_working_directory)
+                        if not configured.is_absolute():
+                            configured = target.directory / configured
+                        run_directory = configured / case_name / label
+                    else:
+                        run_directory = temp_dir / "runs" / case_name / label
+                    run_directory.mkdir(parents=True, exist_ok=True)
+
+                    command = [
+                        item.replace("{binary}", str(executable))
+                        for item in case_command
+                    ]
+                    try:
+                        process = subprocess.run(
+                            command,
+                            cwd=run_directory,
+                            env=environment,
+                            capture_output=True,
+                            text=True,
+                            timeout=timeout,
+                        )
+                    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+                        return CheckResult(
+                            name=name,
+                            status=CheckStatus.SKIP,
+                            message=f"Configured project run unavailable: {exc}",
+                        ), None
+                    if process.returncode:
                         return CheckResult(
                             name=name,
                             status=CheckStatus.SKIP,
                             message=(
-                                f"Configured output file was not produced: "
-                                f"{output_path}"
+                                f"Configured {target_name!r} run exited "
+                                f"with status {process.returncode}"
                             ),
+                            stderr=process.stderr[-1500:],
                         ), None
-                    output_text.append(output_path.read_text(errors="replace"))
-                else:
-                    output_text.append(process.stdout)
+                    if output_file:
+                        output_path = run_directory / output_file
+                        if not output_path.is_file():
+                            return CheckResult(
+                                name=name,
+                                status=CheckStatus.SKIP,
+                                message=f"Configured output file was not produced: {output_path}",
+                            ), None
+                        case_outputs_pair.append(output_path.read_text(errors="replace"))
+                    else:
+                        case_outputs_pair.append(process.stdout)
+                case_outputs.append((case_name, case_outputs_pair[0], case_outputs_pair[1]))
 
-            selected_outputs = output_text
+            selected_outputs: list[str] = []
             if compare_regex:
                 try:
                     pattern = re.compile(compare_regex, re.MULTILINE)
@@ -757,27 +795,74 @@ class PatchValidator:
                         status=CheckStatus.SKIP,
                         message=f"Invalid project compare_regex: {exc}",
                     ), None
-                selected_outputs = []
-                for output in output_text:
+                for case_name, baseline_output, candidate_output in case_outputs:
                     values = []
-                    for match in pattern.finditer(output):
-                        captures = match.groups() or (match.group(0),)
-                        values.extend(
-                            str(value) for value in captures if value is not None
-                        )
-                    selected_outputs.append("\n".join(values))
-            if not all(selected_outputs):
+                    selected_outputs.append(case_name)
+                    for output in (baseline_output, candidate_output):
+                        case_values = []
+                        for match in pattern.finditer(output):
+                            captures = match.groups() or (match.group(0),)
+                            case_values.extend(
+                                str(value) for value in captures if value is not None
+                            )
+                        values.append("\n".join(case_values))
+                    if len(values) != 2:
+                        return CheckResult(
+                            name=name,
+                            status=CheckStatus.SKIP,
+                            message="compare_regex produced invalid case output",
+                        ), None
+                    selected_outputs.extend(values)
+            else:
+                for case_name, baseline_output, candidate_output in case_outputs:
+                    selected_outputs.extend((baseline_output, candidate_output))
+
+            if not selected_outputs:
                 return CheckResult(
                     name=name,
                     status=CheckStatus.SKIP,
-                    message="compare_regex matched no numerical output",
+                    message="No numerical case output was produced",
                 ), None
 
-            return self._compare_float_text(
-                selected_outputs[0],
-                selected_outputs[1],
-                name,
-            )
+            if compare_regex:
+                max_diff = None
+                combined_messages = []
+                for index in range(0, len(selected_outputs), 3):
+                    case_name = selected_outputs[index]
+                    baseline_output = selected_outputs[index + 1]
+                    candidate_output = selected_outputs[index + 2]
+                    result, diff = self._compare_float_text(
+                        baseline_output, candidate_output, name
+                    )
+                    if result.status != CheckStatus.PASS:
+                        result.message = f"{case_name}: {result.message}"
+                        return result, diff
+                    combined_messages.append(f"{case_name}: {result.message}")
+                    max_diff = diff if max_diff is None else max(max_diff, diff)
+                return CheckResult(
+                    name=name,
+                    status=CheckStatus.PASS,
+                    message="; ".join(combined_messages),
+                ), max_diff
+
+            max_diff = None
+            combined_messages = []
+            for index, (case_name, _, _) in enumerate(case_outputs):
+                baseline_output = selected_outputs[index * 2]
+                candidate_output = selected_outputs[index * 2 + 1]
+                result, diff = self._compare_float_text(
+                    baseline_output, candidate_output, name
+                )
+                if result.status != CheckStatus.PASS:
+                    result.message = f"{case_name}: {result.message}"
+                    return result, diff
+                combined_messages.append(f"{case_name}: {result.message}")
+                max_diff = diff if max_diff is None else max(max_diff, diff)
+            return CheckResult(
+                name=name,
+                status=CheckStatus.PASS,
+                message="; ".join(combined_messages),
+            ), max_diff
 
     @staticmethod
     def _link_arguments(
@@ -810,6 +895,48 @@ class PatchValidator:
             return None
         command[output_index + 1] = str(output)
         return command
+
+    @staticmethod
+    def _standalone_link_arguments(
+        target: BuildTarget,
+        compile_command: CompileCommand,
+        replacement_object: Path,
+        output: Path,
+    ) -> Optional[list[str]]:
+        """Build a standalone executable from target link dependencies."""
+        command = list(target.link_command)
+        if not command:
+            return None
+
+        filtered: list[str] = []
+        skip_output = False
+        for index, token in enumerate(command):
+            if skip_output:
+                skip_output = False
+                continue
+            if token == "-o":
+                filtered.extend(["-o", str(output)])
+                skip_output = True
+                continue
+            candidate = Path(token)
+            resolved = (
+                candidate.resolve()
+                if candidate.is_absolute()
+                else (target.directory / candidate).resolve()
+            )
+            if resolved.suffix == ".o" or "CMakeFiles/" in resolved.as_posix():
+                continue
+            filtered.append(token)
+
+        if "-o" not in filtered:
+            filtered.extend(["-o", str(output)])
+        if len(filtered) >= 1:
+            return [
+                filtered[0],
+                str(replacement_object),
+                *filtered[1:],
+            ]
+        return None
 
     # ── Driver-based diff (user supplied) ─────────────────────────────────────
 
@@ -890,6 +1017,14 @@ class PatchValidator:
     ) -> tuple[CheckResult, Optional[float]]:
         import re
         import numpy as np
+
+        for label, text in (("baseline", out_orig), ("candidate", out_patched)):
+            if re.search(r"(?i)\b(?:nan|inf(?:inity)?|[+-]inf)\b", text):
+                return CheckResult(
+                    name=name,
+                    status=CheckStatus.FAIL,
+                    message=f"{label} output contains NaN or Inf",
+                ), None
 
         def parse_floats(text: str) -> list[float]:
             return [float(x) for x in

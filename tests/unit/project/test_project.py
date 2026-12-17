@@ -118,7 +118,13 @@ def test_crawler_skips_build_dirs(simple_c_project):
     assert "generated.c" not in paths
 
 def test_crawler_skips_generated_candidate_and_profile_directories(simple_c_project):
-    for generated_dir in ("perflens_patches", "build_perflens", "vtune_perflens"):
+    for generated_dir in (
+        "perflens_patches",
+        "perflens_records",
+        "build_perflens",
+        "vtune_perflens",
+        "validation",
+    ):
         source = simple_c_project / generated_dir / "generated.c"
         source.parent.mkdir()
         source.write_text("void generated(void) {}\n")
@@ -127,7 +133,13 @@ def test_crawler_skips_generated_candidate_and_profile_directories(simple_c_proj
 
     assert all(
         generated_dir not in source.path.parts
-        for generated_dir in ("perflens_patches", "build_perflens", "vtune_perflens")
+        for generated_dir in (
+            "perflens_patches",
+            "perflens_records",
+            "build_perflens",
+            "vtune_perflens",
+            "validation",
+        )
         for source in graph.files.values()
     )
 

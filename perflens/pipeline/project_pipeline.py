@@ -251,6 +251,7 @@ class ProjectPipeline:
                 root,
                 source_by_path,
                 source_by_name,
+                hotspot.metadata.get("Function") or hotspot.function,
             )
             if source_file is None:
                 unresolved.append(hotspot)
@@ -281,6 +282,7 @@ class ProjectPipeline:
         root: Path,
         source_by_path: dict[Path, SourceFile],
         source_by_name: dict[str, list[SourceFile]],
+        function_name: Optional[str] = None,
     ) -> Optional[SourceFile]:
         for source in (source_file, source_location):
             if not source or source.strip().lower() in {
@@ -333,6 +335,28 @@ class ProjectPipeline:
                 if len(name_matches) == 1:
                     return name_matches[0]
 
+        if function_name:
+            symbol = re.sub(r"\s*\(.*$", "", function_name.strip())
+            symbol = symbol.split("::")[-1]
+            if symbol and re.fullmatch(r"[A-Za-z_~]\w*", symbol):
+                matches: list[SourceFile] = []
+                definition = re.compile(
+                    rf"(?m)^[ \t]*(?:[\w:<>,*&~ \[\]]+\s+)?"
+                    rf"{re.escape(symbol)}\s*\([^;{{}}]*\)"
+                    rf"\s*(?:const\b\s*)?(?:override\b\s*)?"
+                    rf"(?:\n[ \t]*)?\{{"
+                )
+                for source_path, source_file in source_by_path.items():
+                    try:
+                        text = source_path.read_text(errors="replace")
+                    except OSError:
+                        continue
+                    if definition.search(text):
+                        matches.append(source_file)
+                unique_matches = {source_file.path.resolve(): source_file for source_file in matches}
+                if len(unique_matches) == 1:
+                    return next(iter(unique_matches.values()))
+
         return None
 
     @staticmethod
@@ -372,7 +396,7 @@ class ProjectPipeline:
 
     def _step_scan(self, graph: ProjectGraph) -> None:
         """Parallel static analysis of all source files."""
-        from perflens.scanner.dispatcher import scan_file, detect_language
+        from perflens.scanner.dispatcher import scan_file_with_backend, detect_language
 
         to_scan = [sf for sf in graph.files.values()
                    if not sf.is_header]
@@ -388,7 +412,9 @@ class ProjectPipeline:
             def _scan_one(sf):
                 try:
                     lang = detect_language(sf.path)
-                    sf.scanner_findings = scan_file(sf.path, language=lang)
+                    sf.scanner_findings, sf.scanner_backend = scan_file_with_backend(
+                        sf.path, language=lang
+                    )
                 except Exception:
                     sf.scanner_findings = []
                 progress.advance(task)
@@ -399,9 +425,17 @@ class ProjectPipeline:
                     f.result()
 
         total_findings = sum(len(sf.scanner_findings) for sf in to_scan)
+        backend_counts: dict[str, int] = {}
+        for sf in to_scan:
+            backend = sf.scanner_backend or "unavailable"
+            backend_counts[backend] = backend_counts.get(backend, 0) + 1
+        backend_summary = ", ".join(
+            f"{backend}: {count}" for backend, count in sorted(backend_counts.items())
+        )
         self.console.print(
             f"  Scanned {len(to_scan)} files → {total_findings} total findings"
         )
+        self.console.print(f"  Scanner backend: {backend_summary}")
 
     def _step_plan(self, graph: ProjectGraph) -> ProjectOptimizationPlan:
         from perflens.optimizer.project_optimizer import build_optimization_plan

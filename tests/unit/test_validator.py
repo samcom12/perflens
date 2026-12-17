@@ -488,6 +488,86 @@ def test_cmake_target_run_rejects_numerical_regression(tmp_path):
     assert not report.passed
 
 
+def test_standalone_project_source_runs_named_cases(tmp_path):
+    import shutil
+
+    from perflens.project.models import BuildTarget, CompileCommand
+
+    compiler = shutil.which("g++")
+    if not compiler:
+        pytest.skip("No C++ compiler available")
+
+    root = tmp_path / "project"
+    build_dir = root / "build"
+    build_dir.mkdir(parents=True)
+    (root / "SerialSolver").mkdir()
+    (root / "patches").mkdir()
+    original = _write(
+        root,
+        "SerialSolver/serial.cpp",
+        '#include <fstream>\n'
+        'int main(int argc, char **argv) {'
+        ' std::ofstream out("output.txt"); out << 1.0 << "\\n"; return 0; }\n',
+    )
+    patched = _write(
+        root / "patches",
+        "serial.cpp",
+        '#include <fstream>\n'
+        'int main(int argc, char **argv) {'
+        ' std::ofstream out("output.txt"); out << 1.0000000001 << "\\n"; return 0; }\n',
+    )
+    template_object = build_dir / "CMakeFiles/test1.dir/template.cpp.o"
+    template_object.parent.mkdir(parents=True)
+    compile_command = CompileCommand(
+        file=(root / "ParallelSolver/main.cpp").resolve(),
+        directory=build_dir.resolve(),
+        command="",
+        arguments=[
+            compiler, "-std=c++17", "-fopenmp", "-c",
+            str((root / "ParallelSolver/main.cpp").resolve()),
+            "-o", str(template_object),
+        ],
+        target="test1",
+        object_file=template_object,
+    )
+    target = BuildTarget(
+        name="test1",
+        directory=build_dir,
+        link_command=[compiler, "-fopenmp", str(template_object), "-o", "test1"],
+        compile_commands={(root / "ParallelSolver/main.cpp").resolve(): compile_command},
+    )
+
+    report = PatchValidator(tolerance=1e-6).validate(
+        original,
+        patched,
+        compile_command=compile_command,
+        build_targets={"test1": target},
+        run_config={
+            "target": "test1",
+            "source": "SerialSolver/serial.cpp",
+            "standalone": True,
+            "output_file": "output.txt",
+            "cases": [
+                {
+                    "name": "small",
+                    "run_command": ["{binary}", "--Nx", "100"],
+                },
+                {
+                    "name": "large",
+                    "run_command": ["{binary}", "--Nx", "500"],
+                },
+            ],
+        },
+    )
+
+    numerical = next(
+        check for check in report.checks
+        if check.name == "Numerical diff"
+    )
+    assert numerical.status == CheckStatus.PASS
+    assert report.correctness_verified
+
+
 def test_cmake_project_without_run_configuration_is_unverified(tmp_path):
     import shutil
 

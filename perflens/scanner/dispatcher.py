@@ -54,3 +54,26 @@ def scan_file(
 
     else:
         raise ValueError(f"Unsupported language '{lang}' for file: {source}")
+
+
+def scan_file_with_backend(
+    source: Path,
+    language: Optional[str] = None,
+    verbose: bool = False,
+) -> tuple[list[Finding], str]:
+    """Scan and return both findings and the selected backend label."""
+    if not source.exists():
+        raise FileNotFoundError(f"Source not found: {source}")
+
+    lang = language or detect_language(source)
+    if lang in ("c", "cpp"):
+        from perflens.scanner.clang_scanner import ClangScanner
+        scanner = ClangScanner(verbose=verbose)
+        return scanner.scan(source, language=lang), scanner.backend_name
+    if lang == "fortran":
+        from perflens.scanner.fortran_scanner import FortranScanner
+        return FortranScanner(verbose=verbose).scan(source), "fparser2/regex"
+    if lang == "python":
+        from perflens.scanner.python_scanner import PythonScanner
+        return PythonScanner(verbose=verbose).scan(source), "ast/regex"
+    raise ValueError(f"Unsupported language '{lang}' for file: {source}")
