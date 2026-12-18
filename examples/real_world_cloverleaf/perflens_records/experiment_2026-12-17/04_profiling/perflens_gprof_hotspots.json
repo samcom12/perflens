@@ -1,0 +1,306 @@
+{
+  "tool": "gprof",
+  "source": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover_leaf.f90",
+  "report_path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/04_profiling/gprof_report.txt",
+  "total_time_ms": 10280.0,
+  "hotspots": [
+    {
+      "function": "__advec_cell_driver_module_MOD_advec_cell_driver",
+      "module": "",
+      "source_file": "advec_cell_driver.f90",
+      "start_line": 0,
+      "cpu_time_pct": 30.74,
+      "cpu_time_ms": 3160.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 174,
+        "self_ms_per_call": 18.16,
+        "total_ms_per_call": 18.16,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__flux_calc_module_MOD_flux_calc",
+      "module": "",
+      "source_file": "flux_calc.f90",
+      "start_line": 0,
+      "cpu_time_pct": 19.07,
+      "cpu_time_ms": 1960.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 87,
+        "self_ms_per_call": 22.53,
+        "total_ms_per_call": 22.53,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__revert_module_MOD_revert",
+      "module": "",
+      "source_file": "revert.f90",
+      "start_line": 0,
+      "cpu_time_pct": 14.3,
+      "cpu_time_ms": 1470.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 87,
+        "self_ms_per_call": 16.9,
+        "total_ms_per_call": 16.9,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "field_summary_",
+      "module": "",
+      "source_file": "field_summary.f90",
+      "start_line": 0,
+      "cpu_time_pct": 7.3,
+      "cpu_time_ms": 750.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 10,
+        "self_ms_per_call": 75.0,
+        "total_ms_per_call": 75.0,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__viscosity_module_MOD_viscosity",
+      "module": "",
+      "source_file": "viscosity.f90",
+      "start_line": 0,
+      "cpu_time_pct": 7.2,
+      "cpu_time_ms": 740.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 87,
+        "self_ms_per_call": 8.51,
+        "total_ms_per_call": 8.51,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__timestep_module_MOD_timestep",
+      "module": "",
+      "source_file": "timestep.f90",
+      "start_line": 0,
+      "cpu_time_pct": 5.74,
+      "cpu_time_ms": 590.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 87,
+        "self_ms_per_call": 6.78,
+        "total_ms_per_call": 17.51,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__update_halo_module_MOD_update_halo",
+      "module": "",
+      "source_file": "update_halo.f90",
+      "start_line": 0,
+      "cpu_time_pct": 4.67,
+      "cpu_time_ms": 480.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 523,
+        "self_ms_per_call": 0.92,
+        "total_ms_per_call": 1.11,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__advection_module_MOD_advection",
+      "module": "",
+      "source_file": "advection.f90",
+      "start_line": 0,
+      "cpu_time_pct": 4.47,
+      "cpu_time_ms": 460.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 87,
+        "self_ms_per_call": 5.29,
+        "total_ms_per_call": 44.94,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__pdv_module_MOD_pdv",
+      "module": "",
+      "source_file": "PdV.f90",
+      "start_line": 0,
+      "cpu_time_pct": 3.21,
+      "cpu_time_ms": 330.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 174,
+        "self_ms_per_call": 1.9,
+        "total_ms_per_call": 10.9,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__accelerate_module_MOD_accelerate",
+      "module": "",
+      "source_file": "accelerate.f90",
+      "start_line": 0,
+      "cpu_time_pct": 1.17,
+      "cpu_time_ms": 120.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 87,
+        "self_ms_per_call": 1.38,
+        "total_ms_per_call": 1.38,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "__update_tile_halo_module_MOD_update_tile_halo",
+      "module": "",
+      "source_file": "update_tile_halo.f90",
+      "start_line": 0,
+      "cpu_time_pct": 0.97,
+      "cpu_time_ms": 100.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 523,
+        "self_ms_per_call": 0.19,
+        "total_ms_per_call": 0.19,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "initialise_chunk_",
+      "module": "",
+      "source_file": "initialise_chunk.f90",
+      "start_line": 0,
+      "cpu_time_pct": 0.88,
+      "cpu_time_ms": 90.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 1,
+        "self_ms_per_call": 90.0,
+        "total_ms_per_call": 90.0,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "initialise_",
+      "module": "",
+      "source_file": "initialise.f90",
+      "start_line": 0,
+      "cpu_time_pct": 0.19,
+      "cpu_time_ms": 20.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": null,
+        "self_ms_per_call": null,
+        "total_ms_per_call": null,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    },
+    {
+      "function": "start_",
+      "module": "",
+      "source_file": "start.f90",
+      "start_line": 0,
+      "cpu_time_pct": 0.1,
+      "cpu_time_ms": 10.0,
+      "cpi": null,
+      "llc_miss_rate": null,
+      "mem_bound_pct": null,
+      "compute_bound_pct": null,
+      "vectorization_pct": null,
+      "gflops": null,
+      "arithmetic_intensity": null,
+      "metadata": {
+        "calls": 1,
+        "self_ms_per_call": 10.0,
+        "total_ms_per_call": 176.11,
+        "time_basis": "gprof sampled self CPU time"
+      }
+    }
+  ],
+  "roofline_points": [],
+  "raw_metadata": {
+    "time_basis": "gprof sampled self CPU time"
+  }
+}

@@ -1,0 +1,17 @@
+Timestamp: 2026-12-17T19:02:26+05:30
+Command: COMPILER=GNU OMP_NUM_THREADS=4 /home/parikshit/perflens_work/venvs/perflens-py312-ctypes/bin/perflens project build /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate --hw auto --jobs 4
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Project Build                                                       │
+│ /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf │
+│ /perflens_records/experiment_2026-12-17/source/candidate                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+✓ Build succeeded
+  Compiler reports attached: 62 files
+  advec_cell_kernel_c.c  vec=2  missed=19
+  advec_mom_kernel_c.c  vec=10  missed=30
+  calc_dt_kernel_c.c  vec=0  missed=14
+  generate_chunk_kernel_c.c  vec=7  missed=16
+  initialise_chunk_kernel_c.c  vec=11  missed=15
+
+Exit code: 0

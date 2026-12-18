@@ -1,0 +1,33 @@
+Start: 2026-12-17T19:27:27+05:30
+Command protocol: repetitions 1..3, sequential baseline then candidate; each invocation changes into its isolated run directory, uses /usr/bin/time -f %e, OMP_NUM_THREADS=4, OMP_DYNAMIC=FALSE, and exact preserved input.
+Baseline executable: /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/binaries/baseline_cpu
+Candidate executable: /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/optimized_candidate_combined_retry2/clover_leaf
+Input: /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/outputs/input_clover_bm_short.in
+Expected input SHA-256: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592
+Compiler/build: GCC/GFortran 8.5.0; -O3 -march=native -funroll-loops -fopenmp
+Binary hashes:
+64c37426af0bfa8a74d5a11c6240009c746b1ea82fa213c93e03ac007db9c49a  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/binaries/baseline_cpu
+117c9379dc24a568d3af5af31139517e6e4eab00f5d99d499313abcaf62f7b63  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/optimized_candidate_combined_retry2/clover_leaf
+Input check: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/09_benchmarking/runs/baseline_correct_1/clover.in
+variant=baseline repetition=1 exit=0 elapsed_s=2.86 input_sha256=79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592 correctness=PASS
+Input check: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/09_benchmarking/runs/candidate_correct_1/clover.in
+variant=candidate repetition=1 exit=0 elapsed_s=8.59 input_sha256=79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592 correctness=PASS
+Input check: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/09_benchmarking/runs/baseline_correct_2/clover.in
+variant=baseline repetition=2 exit=0 elapsed_s=2.87 input_sha256=79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592 correctness=PASS
+Input check: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/09_benchmarking/runs/candidate_correct_2/clover.in
+variant=candidate repetition=2 exit=0 elapsed_s=8.73 input_sha256=79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592 correctness=PASS
+Input check: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/09_benchmarking/runs/baseline_correct_3/clover.in
+variant=baseline repetition=3 exit=0 elapsed_s=2.83 input_sha256=79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592 correctness=PASS
+Input check: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/09_benchmarking/runs/candidate_correct_3/clover.in
+variant=candidate repetition=3 exit=0 elapsed_s=8.97 input_sha256=79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592 correctness=PASS
+
+Results:
+variant	repetition	elapsed_seconds	input_sha256	correctness
+baseline	1	2.86	79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592	PASS
+candidate	1	8.59	79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592	PASS
+baseline	2	2.87	79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592	PASS
+candidate	2	8.73	79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592	PASS
+baseline	3	2.83	79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592	PASS
+candidate	3	8.97	79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592	PASS
+
+End: 2026-12-17T19:28:02+05:30

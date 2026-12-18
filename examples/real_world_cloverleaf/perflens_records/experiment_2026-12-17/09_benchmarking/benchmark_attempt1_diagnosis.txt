@@ -1,0 +1,9 @@
+Timestamp: 2026-12-17T19:25+05:30
+Command intent: run the copied 960x960 clover_bm_short.in with both preserved baseline and combined candidate binaries.
+Observed result: all six commands exited 0 and printed the built-in PASSED marker, but the reported 0.01-0.02 second times are invalid for this experiment.
+
+Root cause: the execution loop copied clover.in into each run directory but invoked the binary without changing the current working directory. CloverLeaf therefore ran from /home/parikshit/perflens_work, found no clover.in there, and generated its default 10x2, test_problem 1 input (end_time=3.0). The logs show the default 0.04 timestep, whereas the required 960x960, end_step=87 deck uses a first timestep of 6.16E-03.
+
+Evidence: the six first-attempt stdout files and timing table are retained under this directory's runs/ and benchmark_repetitions.tsv. The default clover.in, clover.in.tmp, and clover.out generated in the workspace were copied to runs/invalid_attempt_default_outputs/ and then the exact generated workspace files were removed.
+
+Correction: rerun every benchmark from inside its isolated run directory, verify the input's SHA-256 against the preserved baseline input, check for 960x960 and 87 steps in the output, and only then use wall-time values.

@@ -1,0 +1,311 @@
+diff --git a/README.md b/README.md
+index 4ad55ff..5aff629 100644
+--- a/README.md
++++ b/README.md
+@@ -47,7 +47,7 @@ PerfLens is an end-to-end automation framework that statically analyzes, profile
+ | Module | Description |
+ |--------|-------------|
+ | `perflens.scanner` | Clang AST / libclang static analysis — loop patterns, memory access, vectorization hints, OpenMP/MPI idioms |
+-| `perflens.profiler` | VTune XML/CSV and HPCToolkit database parsers — hotspot extraction, roofline data |
++| `perflens.profiler` | VTune XML/CSV, HPCToolkit, and GNU gprof text parsers — hotspot extraction |
+ | `perflens.hardware` | Hardware capability database — cache hierarchy, SIMD width, memory bandwidth, GPU SM counts, roofline peaks |
+ | `perflens.optimizer.rules` | **Zero-LLM rule engine** — 14 source-level transforms for C/C++/Python/Fortran; no key required |
+ | `perflens.optimizer.backends` | Multi-backend system: `rules` \| `ollama` \| `lmstudio` \| `llamacpp` \| `vllm` \| `groq` \| `anthropic` |
+diff --git a/perflens/cli.py b/perflens/cli.py
+index 50ec2a4..2b4f34b 100644
+--- a/perflens/cli.py
++++ b/perflens/cli.py
+@@ -75,7 +75,10 @@ def scan(
+ @app.command()
+ def profile(
+     source: Path           = typer.Argument(...),
+-    tool: str              = typer.Option("vtune", "--tool", "-t"),
++    tool: str              = typer.Option(
++        "vtune", "--tool", "-t",
++        help="Profiler: vtune | hpctoolkit | gprof",
++    ),
+     report: Optional[Path] = typer.Option(None, "--report", "-r"),
+     output: Optional[Path] = typer.Option(None, "--output", "-o"),
+ ):
+@@ -465,7 +468,10 @@ def project_optimize(
+     binary:    Optional[Path] = typer.Option(None, "--binary",
+         help="Built executable to profile"),
+     profile_report: Optional[Path] = typer.Option(None, "--profile", "-p"),
+-    profile_tool:   str = typer.Option("vtune", "--profile-tool"),
++    profile_tool:   str = typer.Option(
++        "vtune", "--profile-tool",
++        help="Profiler report format: vtune | hpctoolkit | gprof",
++    ),
+     top_n:     int  = typer.Option(10, "--top-n",
+         help="Number of hotspot files to prioritise"),
+     validate:  bool = typer.Option(True, "--validate/--no-validate"),
+diff --git a/perflens/pipeline/project_pipeline.py b/perflens/pipeline/project_pipeline.py
+index 894d05e..fbccaa4 100644
+--- a/perflens/pipeline/project_pipeline.py
++++ b/perflens/pipeline/project_pipeline.py
+@@ -228,13 +228,17 @@ class ProjectPipeline:
+         if not report_path:
+             return
+ 
++        root = graph.root.resolve()
+         try:
+-            pd = parse_profile(tool=self.profile_tool, report_path=report_path)
++            pd = parse_profile(
++                tool=self.profile_tool,
++                report_path=report_path,
++                source=root,
++            )
+         except Exception as exc:
+             self.console.print(f"[yellow]Profile parse error: {exc}[/yellow]")
+             return
+ 
+-        root = graph.root.resolve()
+         source_by_path = {
+             sf.path.resolve(): sf
+             for sf in graph.files.values()
+diff --git a/perflens/profiler/__init__.py b/perflens/profiler/__init__.py
+index eca68b5..9fdbdb1 100644
+--- a/perflens/profiler/__init__.py
++++ b/perflens/profiler/__init__.py
+@@ -1,4 +1,4 @@
+-"""PerfLens profiler — VTune XML/CSV and HPCToolkit database parsers."""
++"""PerfLens profiler — VTune, HPCToolkit, and GNU gprof report parsers."""
+ 
+ from perflens.profiler.models import ProfileData, Hotspot, RooflinePoint
+ from perflens.profiler.dispatcher import parse_profile
+diff --git a/perflens/profiler/dispatcher.py b/perflens/profiler/dispatcher.py
+index b3a46e4..97354e1 100644
+--- a/perflens/profiler/dispatcher.py
++++ b/perflens/profiler/dispatcher.py
+@@ -23,5 +23,11 @@ def parse_profile(
+         from perflens.profiler.hpctoolkit_parser import HPCToolkitParser
+         return HPCToolkitParser().parse(report_path=report_path, source=source)
+ 
++    elif tool == "gprof":
++        from perflens.profiler.gprof_parser import GprofParser
++        return GprofParser().parse(report_path=report_path, source=source)
++
+     else:
+-        raise ValueError(f"Unknown profiling tool: '{tool}'. Supported: vtune, hpctoolkit")
++        raise ValueError(
++            f"Unknown profiling tool: '{tool}'. Supported: vtune, hpctoolkit, gprof"
++        )
+diff --git a/perflens/profiler/models.py b/perflens/profiler/models.py
+index 92d347a..81a52ba 100644
+--- a/perflens/profiler/models.py
++++ b/perflens/profiler/models.py
+@@ -52,7 +52,7 @@ class RooflinePoint:
+ @dataclass
+ class ProfileData:
+     """Aggregated profile data from one profiler run."""
+-    tool: str                  # "vtune" | "hpctoolkit"
++    tool: str                  # "vtune" | "hpctoolkit" | "gprof"
+     source: Optional[Path]
+     report_path: Optional[Path]
+     total_time_ms: float
+diff --git a/tests/unit/test_profiler.py b/tests/unit/test_profiler.py
+index b498325..b2dd075 100644
+--- a/tests/unit/test_profiler.py
++++ b/tests/unit/test_profiler.py
+@@ -10,6 +10,7 @@ import pytest
+ from rich.console import Console
+ 
+ from perflens.profiler.dispatcher import parse_profile
++from perflens.profiler.gprof_parser import GprofParser
+ from perflens.profiler.models import Hotspot, ProfileData
+ from perflens.profiler.vtune_parser import VTuneParser
+ from perflens.profiler.hpctoolkit_parser import HPCToolkitParser
+@@ -222,6 +223,44 @@ HPCTOOLKIT_CSV = textwrap.dedent("""\
+     MPI_Waitall,300.0,libmpi.so,,
+ """)
+ 
++GPROF_FLAT_PROFILE = textwrap.dedent("""\
++    Flat profile:
++
++    Each sample counts as 0.01 seconds.
++      %   cumulative   self              self     total
++     time   seconds   seconds    calls  ms/call  ms/call  name
++     32.18      3.35     3.35      174    19.25    19.25  __advec_cell_driver_module_MOD_advec_cell_driver
++     19.02      5.33     1.98       87    22.76    22.76  __flux_calc_module_MOD_flux_calc
++      0.00      5.33     0.00                             _start
++
++    %         time used by this function.
++
++    Call graph
++""")
++
++
++def test_gprof_flat_profile_and_fortran_source_attribution(tmp_path):
++    source = tmp_path / "advec_cell_driver.f90"
++    source.write_text("module advec_cell_driver_module\\nend module\\n")
++    report = _write(tmp_path, "gprof.txt", GPROF_FLAT_PROFILE)
++
++    pd = parse_profile(tool="gprof", report_path=report, source=tmp_path)
++
++    assert pd.tool == "gprof"
++    assert pd.total_time_ms == pytest.approx(5330.0)
++    assert pd.hotspots[0].function == "__advec_cell_driver_module_MOD_advec_cell_driver"
++    assert pd.hotspots[0].source_file == "advec_cell_driver.f90"
++    assert pd.hotspots[0].cpu_time_pct == pytest.approx(32.18)
++    assert pd.hotspots[0].metadata["calls"] == 174
++    assert len(pd.hotspots) == 2
++
++
++def test_gprof_rejects_report_without_flat_profile(tmp_path):
++    report = _write(tmp_path, "invalid.txt", "not a gprof report\\n")
++
++    with pytest.raises(ValueError, match="missing Flat profile section"):
++        GprofParser().parse(report_path=report)
++
+ 
+ def test_hpctoolkit_csv_basic(tmp_path):
+     csv = _write(tmp_path, "hpc.csv", HPCTOOLKIT_CSV)
+diff --git a/perflens/profiler/gprof_parser.py b/perflens/profiler/gprof_parser.py
+new file mode 100644
+index 0000000..59a44ec
+--- /dev/null
++++ b/perflens/profiler/gprof_parser.py
+@@ -0,0 +1,143 @@
++"""Parser for the flat-profile section of GNU gprof text reports."""
++
++from __future__ import annotations
++
++import re
++from pathlib import Path
++from typing import Optional
++
++from perflens.profiler.models import Hotspot, ProfileData
++
++_NUMBER = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$")
++_FORTRAN_MODULE = re.compile(r"^__(?P<module>.+)_MOD_.+$", re.IGNORECASE)
++
++
++class GprofParser:
++    """Parse sampled self-time rows from a GNU gprof flat profile."""
++
++    def parse(
++        self,
++        report_path: Optional[Path],
++        source: Optional[Path] = None,
++    ) -> ProfileData:
++        if report_path is None:
++            return ProfileData(
++                tool="gprof",
++                source=source,
++                report_path=None,
++                total_time_ms=0.0,
++            )
++
++        text = report_path.read_text(errors="replace")
++        lines = text.splitlines()
++        try:
++            flat_profile = next(
++                index for index, line in enumerate(lines)
++                if line.strip().lower() == "flat profile:"
++            )
++        except StopIteration as exc:
++            raise ValueError(f"Invalid gprof report: missing Flat profile section: {report_path}") from exc
++
++        source_files = self._source_files(source)
++        hotspots: list[Hotspot] = []
++        total_time_ms = 0.0
++        in_rows = False
++
++        for line in lines[flat_profile + 1:]:
++            if line.strip().lower().startswith(("call graph", "index by function name")):
++                break
++
++            columns = line.split()
++            if len(columns) < 4 or not all(_NUMBER.fullmatch(value) for value in columns[:3]):
++                continue
++
++            cpu_time_pct, _, self_time_s = map(float, columns[:3])
++            if cpu_time_pct < 0 or self_time_s < 0:
++                continue
++
++            tail = columns[3:]
++            calls: Optional[int] = None
++            per_call_ms: list[float] = []
++            if tail and re.fullmatch(r"\d+", tail[0]):
++                calls = int(tail.pop(0))
++            while tail and len(per_call_ms) < 2 and _NUMBER.fullmatch(tail[0]):
++                per_call_ms.append(float(tail.pop(0)))
++
++            function = " ".join(tail).strip()
++            if not function or self_time_s <= 0:
++                continue
++
++            in_rows = True
++            total_time_ms += self_time_s * 1000.0
++            hotspots.append(Hotspot(
++                function=function,
++                module="",
++                source_file=self._source_for_function(function, source_files),
++                start_line=0,
++                cpu_time_pct=cpu_time_pct,
++                cpu_time_ms=self_time_s * 1000.0,
++                cpi=None,
++                llc_miss_rate=None,
++                mem_bound_pct=None,
++                compute_bound_pct=None,
++                vectorization_pct=None,
++                gflops=None,
++                arithmetic_intensity=None,
++                metadata={
++                    "calls": calls,
++                    "self_ms_per_call": per_call_ms[0] if per_call_ms else None,
++                    "total_ms_per_call": per_call_ms[1] if len(per_call_ms) > 1 else None,
++                    "time_basis": "gprof sampled self CPU time",
++                },
++            ))
++
++        if not in_rows or total_time_ms <= 0:
++            raise ValueError(f"Invalid gprof report: no non-zero flat-profile rows: {report_path}")
++
++        return ProfileData(
++            tool="gprof",
++            source=source,
++            report_path=report_path,
++            total_time_ms=total_time_ms,
++            hotspots=sorted(hotspots, key=lambda hotspot: hotspot.cpu_time_ms, reverse=True),
++            raw_metadata={"time_basis": "gprof sampled self CPU time"},
++        )
++
++    @staticmethod
++    def _source_files(source: Optional[Path]) -> dict[str, list[Path]]:
++        if source is None:
++            return {}
++
++        root = source if source.is_dir() else source.parent
++        if not root.is_dir():
++            return {}
++
++        supported = {".c", ".cc", ".cpp", ".cxx", ".f", ".f90", ".f95", ".f03", ".f08", ".for"}
++        files: dict[str, list[Path]] = {}
++        for path in root.rglob("*"):
++            if not path.is_file() or path.suffix.lower() not in supported:
++                continue
++            if any(part.startswith(".") for part in path.relative_to(root).parts):
++                continue
++            files.setdefault(path.stem.lower(), []).append(path)
++        return files
++
++    @staticmethod
++    def _source_for_function(
++        function: str,
++        source_files: dict[str, list[Path]],
++    ) -> Optional[str]:
++        module_match = _FORTRAN_MODULE.fullmatch(function)
++        if module_match:
++            stem = module_match.group("module").lower()
++            for suffix in ("_module", "_mod"):
++                if stem.endswith(suffix):
++                    stem = stem[:-len(suffix)]
++                    break
++        else:
++            stem = function[:-1] if function.endswith("_") else function
++
++        matches = source_files.get(stem.lower(), [])
++        if len(matches) != 1:
++            return None
++        return matches[0].name

@@ -1,0 +1,14 @@
+Timestamp: 2026-12-17T19:44:52+05:30
+Command: sha256sum preserved baseline executable, input, and original output; compare against original recorded hashes
+64c37426af0bfa8a74d5a11c6240009c746b1ea82fa213c93e03ac007db9c49a  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/clover_leaf
+64c37426af0bfa8a74d5a11c6240009c746b1ea82fa213c93e03ac007db9c49a  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/clover_leaf
+79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/outputs/input_clover_bm_short.in
+aa31019aafa4a4f14b416a3224589675e07461d7b04daf2fdc94f8c3628fd548  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/outputs/baseline_output_original.log
+79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/baseline_cpu/clover.in
+aa31019aafa4a4f14b416a3224589675e07461d7b04daf2fdc94f8c3628fd548  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/baseline_cpu/baseline_output.log
+
+Expected record executable: 64c37426af0bfa8a74d5a11c6240009c746b1ea82fa213c93e03ac007db9c49a
+Expected short input: 79372d0ed8c196d1186ca4965d7abd6075381483a5d47d9e7ef754337b7ef592
+Expected original output: aa31019aafa4a4f14b416a3224589675e07461d7b04daf2fdc94f8c3628fd548
+Result: all expected hashes match; baseline_cpu/clover.in and baseline_cpu/baseline_output.log also match their preserved input/output hashes.
+Cleanup note: the duplicate baseline executable under perflens_records/binaries/ was removed after hash verification. The canonical project-root baseline executable remains and retains the same SHA-256.

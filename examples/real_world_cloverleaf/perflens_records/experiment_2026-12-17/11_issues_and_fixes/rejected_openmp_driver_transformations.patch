@@ -1,0 +1,82 @@
+# Rejected generated OpenMP transformations (preserved for diagnosis)
+# Source: source/candidate; generated patch: source/optimized_candidate_module_retry/perflens_patches
+# Date: 2026-12-18T12:22:16+05:30
+
+=== advection.f90 ===
+--- /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advection.f90	2015-10-28 15:12:04.000000000 +0530
++++ /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/optimized_candidate_module_retry/perflens_patches/advection.f90	2026-12-17 19:38:24.000000000 +0530
+@@ -54,9 +54,11 @@
+     CALL update_halo(fields,2)
+ 
+     IF(profiler_on) kernel_time=timer()
++    !$OMP PARALLEL DO SCHEDULE(STATIC)
+     DO tile=1,tiles_per_chunk
+       CALL advec_cell_driver(tile,sweep_number,direction)
+     ENDDO
++    !$OMP END PARALLEL DO
+ 
+     IF(profiler_on) profiler%cell_advection=profiler%cell_advection+(timer()-kernel_time)
+ 
+@@ -72,10 +74,12 @@
+     IF(profiler_on) kernel_time=timer()
+   
+ 
++    !$OMP PARALLEL DO SCHEDULE(STATIC)
+     DO tile=1,tiles_per_chunk
+       CALL advec_mom_driver(tile,xvel,direction,sweep_number)
+       CALL advec_mom_driver(tile,yvel,direction,sweep_number)
+     ENDDO
++    !$OMP END PARALLEL DO
+ 
+     IF(profiler_on) profiler%mom_advection=profiler%mom_advection+(timer()-kernel_time)
+ 
+@@ -85,9 +89,11 @@
+ 
+     IF(profiler_on) kernel_time=timer()
+ 
++    !$OMP PARALLEL DO SCHEDULE(STATIC)
+     DO tile=1,tiles_per_chunk
+       CALL advec_cell_driver(tile,sweep_number,direction)
+     ENDDO
++    !$OMP END PARALLEL DO
+ 
+     IF(profiler_on) profiler%cell_advection=profiler%cell_advection+(timer()-kernel_time)
+ 
+@@ -102,6 +108,7 @@
+ 
+     IF(profiler_on) kernel_time=timer()
+ 
++    !$OMP SIMD
+     DO tile=1,tiles_per_chunk
+       CALL advec_mom_driver(tile,xvel,direction,sweep_number)
+       CALL advec_mom_driver(tile,yvel,direction,sweep_number)
+
+=== flux_calc.f90 ===
+--- /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/flux_calc.f90	2015-10-28 15:12:04.000000000 +0530
++++ /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/optimized_candidate_module_retry/perflens_patches/flux_calc.f90	2026-12-17 19:38:24.000000000 +0530
+@@ -38,6 +38,7 @@
+ 
+ 
+     IF(use_fortran_kernels) THEN
++      !$OMP PARALLEL DO SCHEDULE(STATIC)
+       DO tile=1,tiles_per_chunk
+ 
+         CALL flux_calc_kernel(chunk%tiles(tile)%t_xmin,         &
+@@ -56,7 +57,9 @@
+ 
+ 
+       ENDDO
++      !$OMP END PARALLEL DO
+     ELSEIF(use_C_kernels) THEN
++      !$OMP PARALLEL DO SCHEDULE(STATIC)
+       DO tile=1,tiles_per_chunk
+ 
+         CALL flux_calc_kernel_c(chunk%tiles(tile)%t_xmin,         &
+@@ -75,6 +78,7 @@
+ 
+ 
+       ENDDO
++      !$OMP END PARALLEL DO
+     ENDIF
+ 
+     IF(profiler_on) profiler%flux=profiler%flux+(timer()-kernel_time)

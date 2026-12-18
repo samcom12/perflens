@@ -1,0 +1,10 @@
+Timestamp: 2026-12-17T19:36:21+05:30
+Scope: pristine copied CloverLeaf source at source/candidate; 46 .f90 and 16 .c files.
+Fortran command: rg -i -c --glob '*.f90' '^[[:space:]]*!\\$OMP' <source/candidate> | awk -F: '{sum += $2} END {print sum}'
+C command: rg -i -c --glob '*.c' '^[[:space:]]*#pragma[[:space:]]+omp' <source/candidate> | awk -F: '{sum += $2} END {print sum}'
+Fortran !$OMP directive lines: 412 across 19 files
+C #pragma omp directive lines: 136 across 15 files
+Exit code: 0
+
+Correction: the earlier source_analysis_counts.txt recorded Fortran=0 because the count method did not match Fortran !$OMP directives. That original file does not retain its command or search pattern, so the exact pattern error cannot be reconstructed. The measurable error was omission of the Fortran sentinel directives; this file and openmp_directive_counts_retry.txt contain the corrected scan. Counts include paired directive lines and should not be interpreted as counts of distinct parallel regions.
+Case-insensitive verification returned the same totals: Fortran=412 and C=136.

@@ -1,0 +1,129 @@
+Timestamp: 2026-12-17T19:11:57+05:30
+Command: /home/parikshit/perflens_work/venvs/perflens-py312-ctypes/bin/perflens project optimize /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate --no-build --dry-run --backend rules --hw intel_clx --jobs 4 --profile /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/04_profiling/gprof_report.txt --profile-tool gprof
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Project Optimize                                                    │
+│ root=/home/parikshit/perflens_work/source/perflens/examples/real_world_clove │
+│ rleaf/perflens_records/experiment_2026-12-17/source/candidate  backend=rules │
+│ hw=intel_clx                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+────────────────────────── PerfLens Project Pipeline ───────────────────────────
+  Root    : 
+/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/per
+flens_records/experiment_2026-12-17/source/candidate
+  Backend : rules
+  HW      : intel_clx
+  Target  : Intel Xeon Gold 6240R (Cascade Lake)
+─────────────────────────── [1/7] Crawling project… ────────────────────────────
+  Found 63 files  (62 source, 1 headers)
+
+Project: candidate
+  Root        : 
+/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/per
+flens_records/experiment_2026-12-17/source/candidate
+  Build system: make
+  Source files: 62
+  Languages   : c=17  fortran=46
+  Total lines : 14,391
+[2/7] Build skipped (--no-build)
+      Collecting compiler feedback without rebuild…
+  Compiler feedback collected for 62 files
+─────────────────────────────── [3/7] Profiling… ───────────────────────────────
+  Profile: 14 hotspots → 14 files attributed  0 unresolved  total_time=10280ms
+────────────────────── [4/7] Static analysis (parallel)… ───────────────────────
+
+  Scanned 62 files → 131 total findings
+  Scanner backend: fparser2/regex: 46, libclang AST + regex: 16
+────────────────────── [5/7] Building optimization plan… ───────────────────────
+
+Optimization Plan  backend=rules  phases=2  files=38  coverage=97.0% CPU
+
+  Phase 0  Top-10 hotspot files
+    advec_cell_driver.f90  hotspot=30.7%  priority=20.4
+    flux_calc.f90  hotspot=19.1%  priority=13.4
+    revert.f90  hotspot=14.3%  priority=10.6
+    field_summary.f90  hotspot=7.3%  priority=6.4
+    viscosity.f90  hotspot=7.2%  priority=6.3
+    timestep.f90  hotspot=5.7%  priority=5.4
+    update_halo.f90  hotspot=4.7%  priority=4.8
+    advection.f90  hotspot=4.5%  priority=4.7
+    PdV.f90  hotspot=3.2%  priority=3.9
+
+  Phase 1  Transitively affected by hotspot files
+    calc_dt_kernel_c.c  hotspot=0.0%  priority=26.5
+    viscosity_kernel.f90  hotspot=0.0%  priority=26.0
+    advec_mom_kernel_c.c  hotspot=0.0%  priority=26.0
+    advec_cell_kernel_c.c  hotspot=0.0%  priority=26.0
+    update_halo_kernel_c.c  hotspot=0.0%  priority=25.0
+    pack_kernel_c.c  hotspot=0.0%  priority=25.0
+    generate_chunk_kernel_c.c  hotspot=0.0%  priority=25.0
+    initialise_chunk_kernel_c.c  hotspot=0.0%  priority=25.0
+    hydro.f90  hotspot=0.0%  priority=21.0
+    pack_kernel.f90  hotspot=0.0%  priority=18.0
+    visit.f90  hotspot=0.0%  priority=17.0
+    reset_field_kernel_c.c  hotspot=0.0%  priority=16.0
+    PdV_kernel_c.c  hotspot=0.0%  priority=15.0
+    flux_calc_kernel_c.c  hotspot=0.0%  priority=12.0
+    generate_chunk_kernel.f90  hotspot=0.0%  priority=10.0
+    field_summary_kernel_c.c  hotspot=0.0%  priority=10.0
+    revert_kernel_c.c  hotspot=0.0%  priority=10.0
+    ideal_gas_kernel_c.c  hotspot=0.0%  priority=9.5
+    parse.f90  hotspot=0.0%  priority=8.5
+    viscosity_kernel_c.c  hotspot=0.0%  priority=8.5
+    accelerate_kernel_c.c  hotspot=0.0%  priority=8.5
+    build_field.f90  hotspot=0.0%  priority=6.0
+    initialise.f90  hotspot=0.2%  priority=4.6
+    start.f90  hotspot=0.1%  priority=4.1
+    field_summary_kernel.f90  hotspot=0.0%  priority=4.0
+    update_tile_halo_kernel.f90  hotspot=0.0%  priority=4.0
+    calc_dt_kernel.f90  hotspot=0.0%  priority=3.0
+    ideal_gas_kernel.f90  hotspot=0.0%  priority=3.0
+    read_input.f90  hotspot=0.0%  priority=3.0
+                     Project Files — Optimization Priority                      
+╭────────────────────────────────┬─────┬───────┬───────┬───────┬───────┬───────╮
+│                                │     │       │       │       │   Cmp │       │
+│ File                           │ La… │ Hots… │ Prio… │ Find… │ Miss… │ Opti… │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ calc_dt_kernel_c.c             │ c   │  0.0% │  26.5 │     2 │    14 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ advec_cell_kernel_c.c          │ c   │  0.0% │  26.0 │     2 │    19 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ advec_mom_kernel_c.c           │ c   │  0.0% │  26.0 │     2 │    30 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ viscosity_kernel.f90           │ fo… │  0.0% │  26.0 │     1 │    14 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ generate_chunk_kernel_c.c      │ c   │  0.0% │  25.0 │     0 │    16 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ initialise_chunk_kernel_c.c    │ c   │  0.0% │  25.0 │     0 │    15 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ pack_kernel_c.c                │ c   │  0.0% │  25.0 │     0 │    52 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ update_halo_kernel_c.c         │ c   │  0.0% │  25.0 │     0 │   257 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ hydro.f90                      │ fo… │  0.0% │  21.0 │    32 │     3 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ advec_cell_driver.f90          │ fo… │ 30.7% │  20.4 │     1 │     1 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ pack_kernel.f90                │ fo… │  0.0% │  18.0 │     0 │     9 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ visit.f90                      │ fo… │  0.0% │  17.0 │    37 │     1 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ reset_field_kernel_c.c         │ c   │  0.0% │  16.0 │     0 │     8 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ PdV_kernel_c.c                 │ c   │  0.0% │  15.0 │     2 │     7 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ flux_calc.f90                  │ fo… │ 19.1% │  13.4 │     0 │     1 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ flux_calc_kernel_c.c           │ c   │  0.0% │  12.0 │     0 │     6 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ revert.f90                     │ fo… │ 14.3% │  10.6 │     0 │     1 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ field_summary_kernel_c.c       │ c   │  0.0% │  10.0 │     0 │     5 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ generate_chunk_kernel.f90      │ fo… │  0.0% │  10.0 │     8 │     1 │   —   │
+├────────────────────────────────┼─────┼───────┼───────┼───────┼───────┼───────┤
+│ revert_kernel_c.c              │ c   │  0.0% │  10.0 │     0 │     5 │   —   │
+╰────────────────────────────────┴─────┴───────┴───────┴───────┴───────┴───────╯
+Dry run — stopping before optimization.
+
+Exit code: 0

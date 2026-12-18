@@ -1,0 +1,441 @@
+Timestamp: 2026-12-17T19:07:27+05:30
+Command: gprof /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/profiling_baseline/clover_leaf /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/04_profiling/gprof_run/gmon.out
+
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls  ms/call  ms/call  name    
+ 30.74      3.16     3.16      174    18.16    18.16  __advec_cell_driver_module_MOD_advec_cell_driver
+ 19.07      5.12     1.96       87    22.53    22.53  __flux_calc_module_MOD_flux_calc
+ 14.30      6.59     1.47       87    16.90    16.90  __revert_module_MOD_revert
+  7.30      7.34     0.75       10    75.00    75.00  field_summary_
+  7.20      8.08     0.74       87     8.51     8.51  __viscosity_module_MOD_viscosity
+  5.74      8.67     0.59       87     6.78    17.51  __timestep_module_MOD_timestep
+  4.67      9.15     0.48      523     0.92     1.11  __update_halo_module_MOD_update_halo
+  4.47      9.61     0.46       87     5.29    44.94  __advection_module_MOD_advection
+  3.21      9.94     0.33      174     1.90    10.90  __pdv_module_MOD_pdv
+  1.17     10.06     0.12       87     1.38     1.38  __accelerate_module_MOD_accelerate
+  0.97     10.16     0.10      523     0.19     0.19  __update_tile_halo_module_MOD_update_tile_halo
+  0.88     10.25     0.09        1    90.00    90.00  initialise_chunk_
+  0.19     10.27     0.02                             initialise_
+  0.10     10.28     0.01        1    10.00   176.11  start_
+  0.00     10.28     0.00      523     0.00     0.00  __clover_module_MOD_clover_exchange
+  0.00     10.28     0.00      523     0.00     0.00  __update_halo_kernel_module_MOD_update_halo_kernel
+  0.00     10.28     0.00      348     0.00     0.00  __advec_mom_driver_module_MOD_advec_mom_driver
+  0.00     10.28     0.00      348     0.00     0.00  __advec_mom_kernel_mod_MOD_advec_mom_kernel
+  0.00     10.28     0.00      263     0.00     0.00  timer_
+  0.00     10.28     0.00      263     0.00     0.00  timer_c_
+  0.00     10.28     0.00      185     0.00     0.00  __ideal_gas_kernel_module_MOD_ideal_gas_kernel
+  0.00     10.28     0.00      185     0.00     0.00  __ideal_gas_module_MOD_ideal_gas
+  0.00     10.28     0.00      174     0.00     0.00  __advec_cell_kernel_module_MOD_advec_cell_kernel
+  0.00     10.28     0.00      174     0.00     0.00  __clover_module_MOD_clover_check_error
+  0.00     10.28     0.00      174     0.00     0.00  __pdv_kernel_module_MOD_pdv_kernel
+  0.00     10.28     0.00       96     0.00     0.00  __parse_module_MOD_parse_getword
+  0.00     10.28     0.00       87     0.00     0.00  __accelerate_kernel_module_MOD_accelerate_kernel
+  0.00     10.28     0.00       87     0.00     0.00  __calc_dt_kernel_module_MOD_calc_dt_kernel
+  0.00     10.28     0.00       87     0.00     0.00  __calc_dt_module_MOD_calc_dt
+  0.00     10.28     0.00       87     0.00     0.00  __clover_module_MOD_clover_min
+  0.00     10.28     0.00       87     0.00     0.00  __flux_calc_kernel_module_MOD_flux_calc_kernel
+  0.00     10.28     0.00       87     0.00     0.00  __reset_field_kernel_module_MOD_reset_field_kernel
+  0.00     10.28     0.00       87     0.00     0.00  __reset_field_module_MOD_reset_field
+  0.00     10.28     0.00       87     0.00     0.00  __revert_kernel_module_MOD_revert_kernel
+  0.00     10.28     0.00       87     0.00     0.00  __viscosity_kernel_module_MOD_viscosity_kernel
+  0.00     10.28     0.00       50     0.00     0.00  __clover_module_MOD_clover_sum
+  0.00     10.28     0.00       44     0.00     0.00  __parse_module_MOD_parse_getline
+  0.00     10.28     0.00       15     0.00     0.00  __parse_module_MOD_parse_getrval
+  0.00     10.28     0.00       10     0.00     0.00  __field_summary_kernel_module_MOD_field_summary_kernel
+  0.00     10.28     0.00        9     0.00     0.00  __clover_module_MOD_clover_barrier
+  0.00     10.28     0.00        8     0.00     0.00  __parse_module_MOD_parse_getival
+  0.00     10.28     0.00        3     0.00     0.00  __parse_module_MOD_parse_init
+  0.00     10.28     0.00        1     0.00     0.00  __clover_module_MOD_clover_allocate_buffers
+  0.00     10.28     0.00        1     0.00     0.00  __clover_module_MOD_clover_decompose
+  0.00     10.28     0.00        1     0.00     0.00  __clover_module_MOD_clover_finalize
+  0.00     10.28     0.00        1     0.00     0.00  __clover_module_MOD_clover_get_num_chunks
+  0.00     10.28     0.00        1     0.00     0.00  __clover_module_MOD_clover_tile_decompose
+  0.00     10.28     0.00        1     0.00     0.00  __generate_chunk_kernel_module_MOD_generate_chunk_kernel
+  0.00     10.28     0.00        1     0.00     0.00  __initialise_chunk_kernel_module_MOD_initialise_chunk_kernel
+  0.00     10.28     0.00        1     0.00     0.00  build_field_
+  0.00     10.28     0.00        1     0.00     0.00  generate_chunk_
+  0.00     10.28     0.00        1     0.00     0.00  read_input_
+
+ %         the percentage of the total running time of the
+time       program used by this function.
+
+cumulative a running sum of the number of seconds accounted
+ seconds   for by this function and those listed above it.
+
+ self      the number of seconds accounted for by this
+seconds    function alone.  This is the major sort for this
+           listing.
+
+calls      the number of times this function was invoked, if
+           this function is profiled, else blank.
+
+ self      the average number of milliseconds spent in this
+ms/call    function per call, if this function is profiled,
+	   else blank.
+
+ total     the average number of milliseconds spent in this
+ms/call    function and its descendents per call, if this
+	   function is profiled, else blank.
+
+name       the name of the function.  This is the minor sort
+           for this listing. The index shows the location of
+	   the function in the gprof listing. If the index is
+	   in parenthesis it shows where it would appear in
+	   the gprof listing if it were to be printed.
+
+Copyright (C) 2012-2018 Free Software Foundation, Inc.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
+
+		     Call graph (explanation follows)
+
+
+granularity: each sample hit covers 2 byte(s) for 0.10% of 10.28 seconds
+
+index % time    self  children    called     name
+                                                 <spontaneous>
+[1]     98.1    0.00   10.08                 hydro_ [1]
+                0.46    3.45      87/87          __advection_module_MOD_advection [2]
+                1.96    0.00      87/87          __flux_calc_module_MOD_flux_calc [4]
+                0.33    1.57     174/174         __pdv_module_MOD_pdv [5]
+                0.59    0.93      87/87          __timestep_module_MOD_timestep [6]
+                0.68    0.00       9/10          field_summary_ [8]
+                0.12    0.00      87/87          __accelerate_module_MOD_accelerate [13]
+                0.00    0.00     263/263         timer_ [16]
+                0.00    0.00      87/87          __reset_field_module_MOD_reset_field [68]
+                0.00    0.00       1/1           __clover_module_MOD_clover_finalize [80]
+-----------------------------------------------
+                0.46    3.45      87/87          hydro_ [1]
+[2]     38.0    0.46    3.45      87         __advection_module_MOD_advection [2]
+                3.16    0.00     174/174         __advec_cell_driver_module_MOD_advec_cell_driver [3]
+                0.24    0.05     261/523         __update_halo_module_MOD_update_halo [10]
+                0.00    0.00     348/348         __advec_mom_driver_module_MOD_advec_mom_driver [54]
+-----------------------------------------------
+                3.16    0.00     174/174         __advection_module_MOD_advection [2]
+[3]     30.7    3.16    0.00     174         __advec_cell_driver_module_MOD_advec_cell_driver [3]
+                0.00    0.00     174/174         __advec_cell_kernel_module_MOD_advec_cell_kernel [58]
+-----------------------------------------------
+                1.96    0.00      87/87          hydro_ [1]
+[4]     19.1    1.96    0.00      87         __flux_calc_module_MOD_flux_calc [4]
+                0.00    0.00      87/87          __flux_calc_kernel_module_MOD_flux_calc_kernel [66]
+-----------------------------------------------
+                0.33    1.57     174/174         hydro_ [1]
+[5]     18.4    0.33    1.57     174         __pdv_module_MOD_pdv [5]
+                1.47    0.00      87/87          __revert_module_MOD_revert [7]
+                0.08    0.02      87/523         __update_halo_module_MOD_update_halo [10]
+                0.00    0.00     174/174         __pdv_kernel_module_MOD_pdv_kernel [60]
+                0.00    0.00     174/174         __clover_module_MOD_clover_check_error [59]
+                0.00    0.00      87/185         __ideal_gas_module_MOD_ideal_gas [57]
+-----------------------------------------------
+                0.59    0.93      87/87          hydro_ [1]
+[6]     14.8    0.59    0.93      87         __timestep_module_MOD_timestep [6]
+                0.74    0.00      87/87          __viscosity_module_MOD_viscosity [9]
+                0.16    0.03     174/523         __update_halo_module_MOD_update_halo [10]
+                0.00    0.00      87/185         __ideal_gas_module_MOD_ideal_gas [57]
+                0.00    0.00      87/87          __calc_dt_module_MOD_calc_dt [64]
+                0.00    0.00      87/87          __clover_module_MOD_clover_min [65]
+-----------------------------------------------
+                1.47    0.00      87/87          __pdv_module_MOD_pdv [5]
+[7]     14.3    1.47    0.00      87         __revert_module_MOD_revert [7]
+                0.00    0.00      87/87          __revert_kernel_module_MOD_revert_kernel [69]
+-----------------------------------------------
+                0.08    0.00       1/10          start_ [12]
+                0.68    0.00       9/10          hydro_ [1]
+[8]      7.3    0.75    0.00      10         field_summary_ [8]
+                0.00    0.00      50/50          __clover_module_MOD_clover_sum [71]
+                0.00    0.00      10/185         __ideal_gas_module_MOD_ideal_gas [57]
+                0.00    0.00      10/10          __field_summary_kernel_module_MOD_field_summary_kernel [74]
+-----------------------------------------------
+                0.74    0.00      87/87          __timestep_module_MOD_timestep [6]
+[9]      7.2    0.74    0.00      87         __viscosity_module_MOD_viscosity [9]
+                0.00    0.00      87/87          __viscosity_kernel_module_MOD_viscosity_kernel [70]
+-----------------------------------------------
+                0.00    0.00       1/523         start_ [12]
+                0.08    0.02      87/523         __pdv_module_MOD_pdv [5]
+                0.16    0.03     174/523         __timestep_module_MOD_timestep [6]
+                0.24    0.05     261/523         __advection_module_MOD_advection [2]
+[10]     5.6    0.48    0.10     523         __update_halo_module_MOD_update_halo [10]
+                0.10    0.00     523/523         __update_tile_halo_module_MOD_update_tile_halo [14]
+                0.00    0.00     523/523         __clover_module_MOD_clover_exchange [52]
+                0.00    0.00     523/523         __update_halo_kernel_module_MOD_update_halo_kernel [53]
+-----------------------------------------------
+                                                 <spontaneous>
+[11]     1.9    0.02    0.18                 initialise_ [11]
+                0.01    0.17       1/1           start_ [12]
+                0.00    0.00      16/44          __parse_module_MOD_parse_getline [72]
+                0.00    0.00       5/9           __clover_module_MOD_clover_barrier [75]
+                0.00    0.00       1/1           read_input_ [20]
+                0.00    0.00       1/3           __parse_module_MOD_parse_init [77]
+-----------------------------------------------
+                0.01    0.17       1/1           initialise_ [11]
+[12]     1.7    0.01    0.17       1         start_ [12]
+                0.09    0.00       1/1           initialise_chunk_ [15]
+                0.08    0.00       1/10          field_summary_ [8]
+                0.00    0.00       1/523         __update_halo_module_MOD_update_halo [10]
+                0.00    0.00       4/9           __clover_module_MOD_clover_barrier [75]
+                0.00    0.00       1/1           __clover_module_MOD_clover_get_num_chunks [81]
+                0.00    0.00       1/1           __clover_module_MOD_clover_decompose [79]
+                0.00    0.00       1/1           build_field_ [18]
+                0.00    0.00       1/1           __clover_module_MOD_clover_tile_decompose [82]
+                0.00    0.00       1/1           __clover_module_MOD_clover_allocate_buffers [78]
+                0.00    0.00       1/1           generate_chunk_ [19]
+                0.00    0.00       1/185         __ideal_gas_module_MOD_ideal_gas [57]
+-----------------------------------------------
+                0.12    0.00      87/87          hydro_ [1]
+[13]     1.2    0.12    0.00      87         __accelerate_module_MOD_accelerate [13]
+                0.00    0.00      87/87          __accelerate_kernel_module_MOD_accelerate_kernel [62]
+-----------------------------------------------
+                0.10    0.00     523/523         __update_halo_module_MOD_update_halo [10]
+[14]     1.0    0.10    0.00     523         __update_tile_halo_module_MOD_update_tile_halo [14]
+-----------------------------------------------
+                0.09    0.00       1/1           start_ [12]
+[15]     0.9    0.09    0.00       1         initialise_chunk_ [15]
+                0.00    0.00       1/1           __initialise_chunk_kernel_module_MOD_initialise_chunk_kernel [84]
+-----------------------------------------------
+                0.00    0.00     263/263         hydro_ [1]
+[16]     0.0    0.00    0.00     263         timer_ [16]
+                0.00    0.00     263/263         timer_c_ [17]
+-----------------------------------------------
+                0.00    0.00     263/263         timer_ [16]
+[17]     0.0    0.00    0.00     263         timer_c_ [17]
+-----------------------------------------------
+                0.00    0.00       1/1           start_ [12]
+[18]     0.0    0.00    0.00       1         build_field_ [18]
+-----------------------------------------------
+                0.00    0.00       1/1           start_ [12]
+[19]     0.0    0.00    0.00       1         generate_chunk_ [19]
+                0.00    0.00       1/1           __generate_chunk_kernel_module_MOD_generate_chunk_kernel [83]
+-----------------------------------------------
+                0.00    0.00       1/1           initialise_ [11]
+[20]     0.0    0.00    0.00       1         read_input_ [20]
+                0.00    0.00      96/96          __parse_module_MOD_parse_getword [61]
+                0.00    0.00      28/44          __parse_module_MOD_parse_getline [72]
+                0.00    0.00      15/15          __parse_module_MOD_parse_getrval [73]
+                0.00    0.00       8/8           __parse_module_MOD_parse_getival [76]
+                0.00    0.00       2/3           __parse_module_MOD_parse_init [77]
+-----------------------------------------------
+                0.00    0.00     523/523         __update_halo_module_MOD_update_halo [10]
+[52]     0.0    0.00    0.00     523         __clover_module_MOD_clover_exchange [52]
+-----------------------------------------------
+                0.00    0.00     523/523         __update_halo_module_MOD_update_halo [10]
+[53]     0.0    0.00    0.00     523         __update_halo_kernel_module_MOD_update_halo_kernel [53]
+-----------------------------------------------
+                0.00    0.00     348/348         __advection_module_MOD_advection [2]
+[54]     0.0    0.00    0.00     348         __advec_mom_driver_module_MOD_advec_mom_driver [54]
+                0.00    0.00     348/348         __advec_mom_kernel_mod_MOD_advec_mom_kernel [55]
+-----------------------------------------------
+                0.00    0.00     348/348         __advec_mom_driver_module_MOD_advec_mom_driver [54]
+[55]     0.0    0.00    0.00     348         __advec_mom_kernel_mod_MOD_advec_mom_kernel [55]
+-----------------------------------------------
+                0.00    0.00     185/185         __ideal_gas_module_MOD_ideal_gas [57]
+[56]     0.0    0.00    0.00     185         __ideal_gas_kernel_module_MOD_ideal_gas_kernel [56]
+-----------------------------------------------
+                0.00    0.00       1/185         start_ [12]
+                0.00    0.00      10/185         field_summary_ [8]
+                0.00    0.00      87/185         __timestep_module_MOD_timestep [6]
+                0.00    0.00      87/185         __pdv_module_MOD_pdv [5]
+[57]     0.0    0.00    0.00     185         __ideal_gas_module_MOD_ideal_gas [57]
+                0.00    0.00     185/185         __ideal_gas_kernel_module_MOD_ideal_gas_kernel [56]
+-----------------------------------------------
+                0.00    0.00     174/174         __advec_cell_driver_module_MOD_advec_cell_driver [3]
+[58]     0.0    0.00    0.00     174         __advec_cell_kernel_module_MOD_advec_cell_kernel [58]
+-----------------------------------------------
+                0.00    0.00     174/174         __pdv_module_MOD_pdv [5]
+[59]     0.0    0.00    0.00     174         __clover_module_MOD_clover_check_error [59]
+-----------------------------------------------
+                0.00    0.00     174/174         __pdv_module_MOD_pdv [5]
+[60]     0.0    0.00    0.00     174         __pdv_kernel_module_MOD_pdv_kernel [60]
+-----------------------------------------------
+                0.00    0.00      96/96          read_input_ [20]
+[61]     0.0    0.00    0.00      96         __parse_module_MOD_parse_getword [61]
+-----------------------------------------------
+                0.00    0.00      87/87          __accelerate_module_MOD_accelerate [13]
+[62]     0.0    0.00    0.00      87         __accelerate_kernel_module_MOD_accelerate_kernel [62]
+-----------------------------------------------
+                0.00    0.00      87/87          __calc_dt_module_MOD_calc_dt [64]
+[63]     0.0    0.00    0.00      87         __calc_dt_kernel_module_MOD_calc_dt_kernel [63]
+-----------------------------------------------
+                0.00    0.00      87/87          __timestep_module_MOD_timestep [6]
+[64]     0.0    0.00    0.00      87         __calc_dt_module_MOD_calc_dt [64]
+                0.00    0.00      87/87          __calc_dt_kernel_module_MOD_calc_dt_kernel [63]
+-----------------------------------------------
+                0.00    0.00      87/87          __timestep_module_MOD_timestep [6]
+[65]     0.0    0.00    0.00      87         __clover_module_MOD_clover_min [65]
+-----------------------------------------------
+                0.00    0.00      87/87          __flux_calc_module_MOD_flux_calc [4]
+[66]     0.0    0.00    0.00      87         __flux_calc_kernel_module_MOD_flux_calc_kernel [66]
+-----------------------------------------------
+                0.00    0.00      87/87          __reset_field_module_MOD_reset_field [68]
+[67]     0.0    0.00    0.00      87         __reset_field_kernel_module_MOD_reset_field_kernel [67]
+-----------------------------------------------
+                0.00    0.00      87/87          hydro_ [1]
+[68]     0.0    0.00    0.00      87         __reset_field_module_MOD_reset_field [68]
+                0.00    0.00      87/87          __reset_field_kernel_module_MOD_reset_field_kernel [67]
+-----------------------------------------------
+                0.00    0.00      87/87          __revert_module_MOD_revert [7]
+[69]     0.0    0.00    0.00      87         __revert_kernel_module_MOD_revert_kernel [69]
+-----------------------------------------------
+                0.00    0.00      87/87          __viscosity_module_MOD_viscosity [9]
+[70]     0.0    0.00    0.00      87         __viscosity_kernel_module_MOD_viscosity_kernel [70]
+-----------------------------------------------
+                0.00    0.00      50/50          field_summary_ [8]
+[71]     0.0    0.00    0.00      50         __clover_module_MOD_clover_sum [71]
+-----------------------------------------------
+                0.00    0.00      16/44          initialise_ [11]
+                0.00    0.00      28/44          read_input_ [20]
+[72]     0.0    0.00    0.00      44         __parse_module_MOD_parse_getline [72]
+-----------------------------------------------
+                0.00    0.00      15/15          read_input_ [20]
+[73]     0.0    0.00    0.00      15         __parse_module_MOD_parse_getrval [73]
+-----------------------------------------------
+                0.00    0.00      10/10          field_summary_ [8]
+[74]     0.0    0.00    0.00      10         __field_summary_kernel_module_MOD_field_summary_kernel [74]
+-----------------------------------------------
+                0.00    0.00       4/9           start_ [12]
+                0.00    0.00       5/9           initialise_ [11]
+[75]     0.0    0.00    0.00       9         __clover_module_MOD_clover_barrier [75]
+-----------------------------------------------
+                0.00    0.00       8/8           read_input_ [20]
+[76]     0.0    0.00    0.00       8         __parse_module_MOD_parse_getival [76]
+-----------------------------------------------
+                0.00    0.00       1/3           initialise_ [11]
+                0.00    0.00       2/3           read_input_ [20]
+[77]     0.0    0.00    0.00       3         __parse_module_MOD_parse_init [77]
+-----------------------------------------------
+                0.00    0.00       1/1           start_ [12]
+[78]     0.0    0.00    0.00       1         __clover_module_MOD_clover_allocate_buffers [78]
+-----------------------------------------------
+                0.00    0.00       1/1           start_ [12]
+[79]     0.0    0.00    0.00       1         __clover_module_MOD_clover_decompose [79]
+-----------------------------------------------
+                0.00    0.00       1/1           hydro_ [1]
+[80]     0.0    0.00    0.00       1         __clover_module_MOD_clover_finalize [80]
+-----------------------------------------------
+                0.00    0.00       1/1           start_ [12]
+[81]     0.0    0.00    0.00       1         __clover_module_MOD_clover_get_num_chunks [81]
+-----------------------------------------------
+                0.00    0.00       1/1           start_ [12]
+[82]     0.0    0.00    0.00       1         __clover_module_MOD_clover_tile_decompose [82]
+-----------------------------------------------
+                0.00    0.00       1/1           generate_chunk_ [19]
+[83]     0.0    0.00    0.00       1         __generate_chunk_kernel_module_MOD_generate_chunk_kernel [83]
+-----------------------------------------------
+                0.00    0.00       1/1           initialise_chunk_ [15]
+[84]     0.0    0.00    0.00       1         __initialise_chunk_kernel_module_MOD_initialise_chunk_kernel [84]
+-----------------------------------------------
+
+ This table describes the call tree of the program, and was sorted by
+ the total amount of time spent in each function and its children.
+
+ Each entry in this table consists of several lines.  The line with the
+ index number at the left hand margin lists the current function.
+ The lines above it list the functions that called this function,
+ and the lines below it list the functions this one called.
+ This line lists:
+     index	A unique number given to each element of the table.
+		Index numbers are sorted numerically.
+		The index number is printed next to every function name so
+		it is easier to look up where the function is in the table.
+
+     % time	This is the percentage of the `total' time that was spent
+		in this function and its children.  Note that due to
+		different viewpoints, functions excluded by options, etc,
+		these numbers will NOT add up to 100%.
+
+     self	This is the total amount of time spent in this function.
+
+     children	This is the total amount of time propagated into this
+		function by its children.
+
+     called	This is the number of times the function was called.
+		If the function called itself recursively, the number
+		only includes non-recursive calls, and is followed by
+		a `+' and the number of recursive calls.
+
+     name	The name of the current function.  The index number is
+		printed after it.  If the function is a member of a
+		cycle, the cycle number is printed between the
+		function's name and the index number.
+
+
+ For the function's parents, the fields have the following meanings:
+
+     self	This is the amount of time that was propagated directly
+		from the function into this parent.
+
+     children	This is the amount of time that was propagated from
+		the function's children into this parent.
+
+     called	This is the number of times this parent called the
+		function `/' the total number of times the function
+		was called.  Recursive calls to the function are not
+		included in the number after the `/'.
+
+     name	This is the name of the parent.  The parent's index
+		number is printed after it.  If the parent is a
+		member of a cycle, the cycle number is printed between
+		the name and the index number.
+
+ If the parents of the function cannot be determined, the word
+ `<spontaneous>' is printed in the `name' field, and all the other
+ fields are blank.
+
+ For the function's children, the fields have the following meanings:
+
+     self	This is the amount of time that was propagated directly
+		from the child into the function.
+
+     children	This is the amount of time that was propagated from the
+		child's children to the function.
+
+     called	This is the number of times the function called
+		this child `/' the total number of times the child
+		was called.  Recursive calls by the child are not
+		listed in the number after the `/'.
+
+     name	This is the name of the child.  The child's index
+		number is printed after it.  If the child is a
+		member of a cycle, the cycle number is printed
+		between the name and the index number.
+
+ If there are any cycles (circles) in the call graph, there is an
+ entry for the cycle-as-a-whole.  This entry shows who called the
+ cycle (as parents) and the members of the cycle (as children.)
+ The `+' recursive calls entry shows the number of function calls that
+ were internal to the cycle, and the calls entry for each member shows,
+ for that member, how many times it was called from other members of
+ the cycle.
+
+Copyright (C) 2012-2018 Free Software Foundation, Inc.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
+
+Index by function name
+
+  [62] __accelerate_kernel_module_MOD_accelerate_kernel [82] __clover_module_MOD_clover_tile_decompose [7] __revert_module_MOD_revert
+  [13] __accelerate_module_MOD_accelerate [74] __field_summary_kernel_module_MOD_field_summary_kernel [6] __timestep_module_MOD_timestep
+   [3] __advec_cell_driver_module_MOD_advec_cell_driver [66] __flux_calc_kernel_module_MOD_flux_calc_kernel [53] __update_halo_kernel_module_MOD_update_halo_kernel
+  [58] __advec_cell_kernel_module_MOD_advec_cell_kernel [4] __flux_calc_module_MOD_flux_calc [10] __update_halo_module_MOD_update_halo
+  [54] __advec_mom_driver_module_MOD_advec_mom_driver [83] __generate_chunk_kernel_module_MOD_generate_chunk_kernel [14] __update_tile_halo_module_MOD_update_tile_halo
+  [55] __advec_mom_kernel_mod_MOD_advec_mom_kernel [56] __ideal_gas_kernel_module_MOD_ideal_gas_kernel [70] __viscosity_kernel_module_MOD_viscosity_kernel
+   [2] __advection_module_MOD_advection [57] __ideal_gas_module_MOD_ideal_gas [9] __viscosity_module_MOD_viscosity
+  [63] __calc_dt_kernel_module_MOD_calc_dt_kernel [84] __initialise_chunk_kernel_module_MOD_initialise_chunk_kernel [18] build_field_
+  [64] __calc_dt_module_MOD_calc_dt [76] __parse_module_MOD_parse_getival [8] field_summary_
+  [78] __clover_module_MOD_clover_allocate_buffers [72] __parse_module_MOD_parse_getline [19] generate_chunk_
+  [75] __clover_module_MOD_clover_barrier [73] __parse_module_MOD_parse_getrval [11] initialise_
+  [59] __clover_module_MOD_clover_check_error [61] __parse_module_MOD_parse_getword [15] initialise_chunk_
+  [79] __clover_module_MOD_clover_decompose [77] __parse_module_MOD_parse_init [20] read_input_
+  [52] __clover_module_MOD_clover_exchange [60] __pdv_kernel_module_MOD_pdv_kernel [12] start_
+  [80] __clover_module_MOD_clover_finalize [5] __pdv_module_MOD_pdv [16] timer_
+  [81] __clover_module_MOD_clover_get_num_chunks [67] __reset_field_kernel_module_MOD_reset_field_kernel [17] timer_c_
+  [65] __clover_module_MOD_clover_min [68] __reset_field_module_MOD_reset_field
+  [71] __clover_module_MOD_clover_sum [69] __revert_kernel_module_MOD_revert_kernel
+
+Exit code: 0

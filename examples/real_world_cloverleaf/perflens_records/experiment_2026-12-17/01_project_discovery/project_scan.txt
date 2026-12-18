@@ -1,0 +1,25 @@
+Timestamp: 2026-12-17T19:01:19+05:30
+Command: /home/parikshit/perflens_work/venvs/perflens-py312-ctypes/bin/perflens project scan /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate --deps --output /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/01_project_discovery/project_graph.json
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Project Scan                                                        │
+│ /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf │
+│ /perflens_records/experiment_2026-12-17/source/candidate                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Project: candidate
+  Root        : 
+/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/per
+flens_records/experiment_2026-12-17/source/candidate
+  Build system: make
+  Source files: 62
+  Languages   : c=17  fortran=46
+  Total lines : 14,391
+
+Shared headers (1):
+  ftocmacros.h — included by 15 files
+Graph → 
+/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/per
+flens_records/experiment_2026-12-17/01_project_discovery/project_graph.json
+
+Exit code: 0

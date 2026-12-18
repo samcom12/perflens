@@ -1,0 +1,33 @@
+Timestamp: 2026-12-17T19:07:24+05:30
+Command: /home/parikshit/perflens_work/venvs/perflens-py312-ctypes/bin/perflens profile /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover_leaf.f90 --tool gprof --report /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/04_profiling/gprof_report.txt
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ PerfLens Profiler [GPROF]                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/parikshit/perflens_work/source/perflens/perflens/cli.py:85 in profile  │
+│                                                                              │
+│    82 │   """[bold cyan]Profile parsing[/bold cyan] — extract hotspot        │
+│       data."""                                                               │
+│    83 │   from perflens.profiler.dispatcher import parse_profile             │
+│    84 │   console.print(Panel(f"[bold]PerfLens Profiler[/bold]               │
+│       [{tool.upper()}]", style="cyan"))                                      │
+│ ❱  85 │   pd = parse_profile(tool=tool, report_path=report, source=source)   │
+│    86 │   pd.print_summary(console)                                          │
+│    87 │   if output:                                                         │
+│    88 │   │   import json                                                    │
+│                                                                              │
+│ /home/parikshit/perflens_work/source/perflens/perflens/profiler/dispatcher.p │
+│ y:27 in parse_profile                                                        │
+│                                                                              │
+│   24 │   │   return HPCToolkitParser().parse(report_path=report_path,        │
+│      source=source)                                                          │
+│   25 │                                                                       │
+│   26 │   else:                                                               │
+│ ❱ 27 │   │   raise ValueError(f"Unknown profiling tool: '{tool}'. Supported: │
+│      vtune, hpctoolkit")                                                     │
+│   28                                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ValueError: Unknown profiling tool: 'gprof'. Supported: vtune, hpctoolkit
+
+Exit code: 1

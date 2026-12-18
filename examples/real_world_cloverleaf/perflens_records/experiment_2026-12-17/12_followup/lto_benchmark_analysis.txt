@@ -1,0 +1,13 @@
+Timestamp: 2026-12-18T11:55:27+05:30
+Command: calculate medians and paired candidate-vs-baseline percentages from /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/12_followup/lto_benchmark_repetitions.tsv
+Baseline median: 2.93 s
+LTO candidate median: 2.89 s
+Median improvement: 1.37%
+Candidate/baseline ratio: 0.9863
+Paired repetitions:
+Pair 1: 1.37%
+Pair 2: 4.41%
+Pair 3: -4.23%
+Candidate wins: 2 of 3 repetitions
+Verdict: ACCEPTED - median speedup with identical input and 87-step correctness PASS; no source modification.
+Preserved candidate SHA-256: 2b9434467450d1289b328a1c8e92d50fa29682799b6746475f44305ed1f42630  /home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/accepted_lto_candidate/clover_leaf

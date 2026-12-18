@@ -1,0 +1,31 @@
+diff --git a/perflens/project/models.py b/perflens/project/models.py
+index 4c7a3c4..7ced1b0 100644
+--- a/perflens/project/models.py
++++ b/perflens/project/models.py
+@@ -172,8 +172,9 @@ class ProjectGraph:
+         return [f for f in self.source_files if f.hotspot_pct > 0][:top_n]
+ 
+     def language_breakdown(self) -> dict[str, int]:
++        """Count non-header source files by language."""
+         counts: dict[str, int] = {}
+-        for sf in self.files.values():
++        for sf in self.source_files:
+             counts[sf.language] = counts.get(sf.language, 0) + 1
+         return counts
+ 
+diff --git a/tests/unit/project/test_project.py b/tests/unit/project/test_project.py
+index 55799f3..d0f89fb 100644
+--- a/tests/unit/project/test_project.py
++++ b/tests/unit/project/test_project.py
+@@ -237,6 +237,11 @@ def test_graph_language_breakdown(simple_c_project):
+     assert "c" in lb
+     assert lb["c"] >= 2
+ 
++def test_graph_language_breakdown_excludes_headers(simple_c_project):
++    graph = ProjectCrawler(root=simple_c_project).crawl()
++    assert graph.language_breakdown() == {"c": 2}
++    assert sum(graph.language_breakdown().values()) == len(graph.source_files)
++
+ def test_graph_total_lines(simple_c_project):
+     graph = ProjectCrawler(root=simple_c_project).crawl()
+     assert graph.total_lines() > 0

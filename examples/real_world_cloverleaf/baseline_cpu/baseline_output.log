@@ -1,0 +1,364 @@
+
+Clover Version    1.300
+       MPI Version
+    OpenMP Version
+   Task Count      1
+ Thread Count:     4
+
+
+Clover Version    1.300
+       MPI Version
+    OpenMP Version
+   Task Count      1
+ Thread Count:     4
+
+ Output file clover.out opened. All output will go there.
+ Step       1 time   0.0000000 control    sound    timestep   6.16E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    3.1306982040405273E-002
+ Average time per cell    3.3970249609814749E-008
+ Step time per cell       3.3970249609814749E-008
+ Step       2 time   0.0061626 control    sound    timestep   3.76E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    6.2902927398681641E-002
+ Average time per cell    3.4127022243208357E-008
+ Step time per cell       3.4247835477193197E-008
+ Step       3 time   0.0099242 control    sound    timestep   4.78E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    9.5273017883300781E-002
+ Average time per cell    3.4459280195059599E-008
+ Step time per cell       3.4248094177908365E-008
+ Step       4 time   0.0147037 control    sound    timestep   5.04E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.12692689895629883     
+ Average time per cell    3.4431124933891827E-008
+ Step time per cell       3.4320789078871409E-008
+ Step       5 time   0.0197397 control    sound    timestep   5.54E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.15893602371215820     
+ Average time per cell    3.4491324590312109E-008
+ Step time per cell       3.4704959640900295E-008
+ Step       6 time   0.0252815 control    sound    timestep   5.53E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.19065809249877930     
+ Average time per cell    3.4479545084414661E-008
+ Step time per cell       3.4392449176973765E-008
+ Step       7 time   0.0308107 control    sound    timestep   5.63E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.22230410575866699     
+ Average time per cell    3.4459341790467972E-008
+ Step time per cell       3.4308888845973544E-008
+ Step       8 time   0.0364452 control    sound    timestep   5.93E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.25416994094848633     
+ Average time per cell    3.4474004577431416E-008
+ Step time per cell       3.4547410905361174E-008
+ Step       9 time   0.0423713 control    sound    timestep   5.86E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.28591895103454590     
+ Average time per cell    3.4471324150577003E-008
+ Step time per cell       3.4424786766370136E-008
+ Step      10 time   0.0482336 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.31942605972290039     
+ Average time per cell    3.4659945716460548E-008
+ Step time per cell       3.6331411037180159E-008
+ Step      11 time   0.0540542 control    sound    timestep   5.78E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.35085606575012207     
+ Average time per cell    3.4609381485768037E-008
+ Step time per cell       3.4084336625205147E-008
+ Step      12 time   0.0598338 control    sound    timestep   5.76E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.38270497322082520     
+ Average time per cell    3.4605122723237233E-008
+ Step time per cell       3.4531112760305405E-008
+ Step      13 time   0.0655905 control    sound    timestep   5.77E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.41453003883361816     
+ Average time per cell    3.4599529149440618E-008
+ Step time per cell       3.4505242688788308E-008
+ Step      14 time   0.0713614 control    sound    timestep   5.79E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.44640493392944336     
+ Average time per cell    3.4598596689720004E-008
+ Step time per cell       3.4558276335398358E-008
+ Step      15 time   0.0771552 control    sound    timestep   5.80E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.47822499275207520     
+ Average time per cell    3.4593821813662845E-008
+ Step time per cell       3.4496446864472492E-008
+ Step      16 time   0.0829578 control    sound    timestep   5.80E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.51012110710144043     
+ Average time per cell    3.4594801642621556E-008
+ Step time per cell       3.4582335501909256E-008
+ Step      17 time   0.0887628 control    sound    timestep   5.81E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.54207897186279297     
+ Average time per cell    3.4599607579069200E-008
+ Step time per cell       3.4646234578556484E-008
+ Step      18 time   0.0945706 control    sound    timestep   5.81E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.57418704032897949     
+ Average time per cell    3.4612934047609200E-008
+ Step time per cell       3.4724362194538113E-008
+ Step      19 time   0.1003799 control    sound    timestep   5.81E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.60615301132202148     
+ Average time per cell    3.4616742697026994E-008
+ Step time per cell       3.4652702096435757E-008
+ Step      20 time   0.1061897 control    sound    timestep   5.81E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.63990592956542969     
+ Average time per cell    3.4717118574513328E-008
+ Step time per cell       3.6593992263078687E-008
+ Step      21 time   0.1120004 control    sound    timestep   5.81E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.67152094841003418     
+ Average time per cell    3.4697469639242011E-008
+ Step time per cell       3.4285864482323327E-008
+ Step      22 time   0.1178143 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.70352697372436523     
+ Average time per cell    3.4698891933217193E-008
+ Step time per cell       3.4699268225166535E-008
+ Step      23 time   0.1236298 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.73562502861022949     
+ Average time per cell    3.4704532222327403E-008
+ Step time per cell       3.4801455007659062E-008
+ Step      24 time   0.1294460 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.76773190498352051     
+ Average time per cell    3.4710101317614320E-008
+ Step time per cell       3.4808957328399022E-008
+ Step      25 time   0.1352640 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.79983210563659668     
+ Average time per cell    3.4714935140477284E-008
+ Step time per cell       3.4801455007659062E-008
+ Step      26 time   0.1410837 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.83201313018798828     
+ Average time per cell    3.4722770190137064E-008
+ Step time per cell       3.4889413250817194E-008
+ Step      27 time   0.1469049 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.86424303054809570     
+ Average time per cell    3.4731989074881672E-008
+ Step time per cell       3.4943481700287925E-008
+ Step      28 time   0.1527276 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.89642310142517090     
+ Average time per cell    3.4738618451806290E-008
+ Step time per cell       3.4888378447956507E-008
+ Step      29 time   0.1585506 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.92857909202575684     
+ Average time per cell    3.4743889638176365E-008
+ Step time per cell       3.4862249675724241E-008
+ Step      30 time   0.1643742 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock   0.96258997917175293     
+ Average time per cell    3.4815899130922776E-008
+ Step time per cell       3.6875976042615046E-008
+ Step      31 time   0.1701980 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.0006849765777588     
+ Average time per cell    3.5026215858036472E-008
+ Step time per cell       4.1318384723530875E-008
+ Step      32 time   0.1760221 control    sound    timestep   5.82E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.0334160327911377     
+ Average time per cell    3.5041505018145671E-008
+ Step time per cell       3.5410177790456345E-008
+ Step      33 time   0.1818467 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.0657551288604736     
+ Average time per cell    3.5042979563225798E-008
+ Step time per cell       3.5060931824975541E-008
+ Step      34 time   0.1876721 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.0980620384216309     
+ Average time per cell    3.5043340176343916E-008
+ Step time per cell       3.5028335534864002E-008
+ Step      35 time   0.1934982 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.1303319931030273     
+ Average time per cell    3.5042534508402385E-008
+ Step time per cell       3.4987978223297329E-008
+ Step      36 time   0.1993254 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.1627309322357178     
+ Average time per cell    3.5045661296649476E-008
+ Step time per cell       3.5126900507344137E-008
+ Step      37 time   0.2051535 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.1950650215148926     
+ Average time per cell    3.5046717269463582E-008
+ Step time per cell       3.5057568715678324E-008
+ Step      38 time   0.2109826 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.2274749279022217     
+ Average time per cell    3.5049882581272318E-008
+ Step time per cell       3.5138800740242001E-008
+ Step      39 time   0.2168128 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.2598690986633301     
+ Average time per cell    3.5052447768188270E-008
+ Step time per cell       3.5120432989464864E-008
+ Step      40 time   0.2226435 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.2940759658813477     
+ Average time per cell    3.5104057234194541E-008
+ Step time per cell       3.7089662833346259E-008
+ Step      41 time   0.2284744 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.3261990547180176     
+ Average time per cell    3.5098001744527480E-008
+ Step time per cell       3.4837155706352656E-008
+ Step      42 time   0.2343054 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.3587870597839355     
+ Average time per cell    3.5104245716144165E-008
+ Step time per cell       3.5332050174474716E-008
+ Step      43 time   0.2401365 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.3913569450378418     
+ Average time per cell    3.5109742032003034E-008
+ Step time per cell       3.5312388920121723E-008
+ Step      44 time   0.2459680 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.4239199161529541     
+ Average time per cell    3.5114818008033315E-008
+ Step time per cell       3.5303593095805907E-008
+ Step      45 time   0.2518000 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.4564850330352783     
+ Average time per cell    3.5119720125271947E-008
+ Step time per cell       3.5309284511539674E-008
+ Step      46 time   0.2576322 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.4891250133514404     
+ Average time per cell    3.5126175020555940E-008
+ Step time per cell       3.5387412127521303E-008
+ Step      47 time   0.2634649 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.5218250751495361     
+ Average time per cell    3.5133742315619835E-008
+ Step time per cell       3.5454674313465755E-008
+ Step      48 time   0.2692983 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.5545189380645752     
+ Average time per cell    3.5140854177168677E-008
+ Step time per cell       3.5446913292010627E-008
+ Step      49 time   0.2751323 control    sound    timestep   5.83E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.5871911048889160     
+ Average time per cell    3.5147195314468978E-008
+ Step time per cell       3.5424406329790753E-008
+ Step      50 time   0.2809670 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.6216280460357666     
+ Average time per cell    3.5191580860151185E-008
+ Step time per cell       3.7339567724201417E-008
+ Step      51 time   0.2868023 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.6540000438690186     
+ Average time per cell    3.5190292327687110E-008
+ Step time per cell       3.5108532756566999E-008
+ Step      52 time   0.2926385 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.6868050098419189     
+ Average time per cell    3.5198087979139938E-008
+ Step time per cell       3.5566433022419610E-008
+ Step      53 time   0.2984756 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.7196180820465088     
+ Average time per cell    3.5205755414015592E-008
+ Step time per cell       3.5577298452456794E-008
+ Step      54 time   0.3043128 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.7524440288543701     
+ Average time per cell    3.5213397570536952E-008
+ Step time per cell       3.5592561794651876E-008
+ Step      55 time   0.3101501 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.7852480411529541     
+ Average time per cell    3.5220329094715796E-008
+ Step time per cell       3.5567467825280298E-008
+ Step      56 time   0.3159874 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.8181159496307373     
+ Average time per cell    3.5228251132167997E-008
+ Step time per cell       3.5635764814085430E-008
+ Step      57 time   0.3218249 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.8510000705718994     
+ Average time per cell    3.5236203828808392E-008
+ Step time per cell       3.5655426068438423E-008
+ Step      58 time   0.3276627 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.8839120864868164     
+ Average time per cell    3.5244404156317658E-008
+ Step time per cell       3.5684659249252745E-008
+ Step      59 time   0.3335009 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.9168109893798828     
+ Average time per cell    3.5252085344939584E-008
+ Step time per cell       3.5670430709918343E-008
+ Step      60 time   0.3393393 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.9515850543975830     
+ Average time per cell    3.5293421846021103E-008
+ Step time per cell       3.7704077031877304E-008
+ Step      61 time   0.3451781 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    1.9841279983520508     
+ Average time per cell    3.5293715817680777E-008
+ Step time per cell       3.5291951563623218E-008
+ Step      62 time   0.3510173 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.0173659324645996     
+ Average time per cell    3.5306163412588896E-008
+ Step time per cell       3.5951638387309177E-008
+ Step      63 time   0.3568572 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.0503160953521729     
+ Average time per cell    3.5313259468560078E-008
+ Step time per cell       3.5723723057243556E-008
+ Step      64 time   0.3626976 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.0833649635314941     
+ Average time per cell    3.5321807243033418E-008
+ Step time per cell       3.5833153459760881E-008
+ Step      65 time   0.3685385 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.1163280010223389     
+ Average time per cell    3.5328659205100477E-008
+ Step time per cell       3.5738986399438644E-008
+ Step      66 time   0.3743800 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.1493980884552002     
+ Average time per cell    3.5337063480758104E-008
+ Step time per cell       3.5853073414829043E-008
+ Step      67 time   0.3802224 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.1825089454650879     
+ Average time per cell    3.5345877148519897E-008
+ Step time per cell       3.5899380842844645E-008
+ Step      68 time   0.3860650 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.2155869007110596     
+ Average time per cell    3.5353906580484381E-008
+ Step time per cell       3.5863680144151051E-008
+ Step      69 time   0.3919077 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.2486419677734375     
+ Average time per cell    3.5361343343860670E-008
+ Step time per cell       3.5837551371918786E-008
+ Step      70 time   0.3977504 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.2835071086883545     
+ Average time per cell    3.5396625568705894E-008
+ Step time per cell       3.7800572398636077E-008
+ Step      71 time   0.4035932 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.3162939548492432     
+ Average time per cell    3.5399152038849200E-008
+ Step time per cell       3.5557637198103801E-008
+ Step      72 time   0.4094363 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.3494799137115479     
+ Average time per cell    3.5407623120894032E-008
+ Step time per cell       3.5980871568123498E-008
+ Step      73 time   0.4152797 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.3827099800109863     
+ Average time per cell    3.5416517729900745E-008
+ Step time per cell       3.6027437696854276E-008
+ Step      74 time   0.4211232 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.4160060882568359     
+ Average time per cell    3.5426140323773521E-008
+ Step time per cell       3.6099356495671801E-008
+ Step      75 time   0.4269671 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.4492080211639404     
+ Average time per cell    3.5434143824709785E-008
+ Step time per cell       3.5999239318900636E-008
+ Step      76 time   0.4328113 control    sound    timestep   5.84E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.4824459552764893     
+ Average time per cell    3.5442450704673925E-008
+ Step time per cell       3.6040372732612822E-008
+ Step      77 time   0.4386560 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.5157690048217773     
+ Average time per cell    3.5451741252110634E-008
+ Step time per cell       3.6043735841910046E-008
+ Step      78 time   0.4445011 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.5490939617156982     
+ Average time per cell    3.5460820113788981E-008
+ Step time per cell       3.6134798493650227E-008
+ Step      79 time   0.4503467 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.5824289321899414     
+ Average time per cell    3.5469806667956958E-008
+ Step time per cell       3.6144629120826723E-008
+ Step      80 time   0.4561928 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.6175150871276855     
+ Average time per cell    3.5502320517682369E-008
+ Step time per cell       3.8043751070896786E-008
+ Step      81 time   0.4620395 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.6504919528961182     
+ Average time per cell    3.5505775689301997E-008
+ Step time per cell       3.5764856470955742E-008
+ Step      82 time   0.4678869 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.6839549541473389     
+ Average time per cell    3.5515579402567893E-008
+ Step time per cell       3.6282516602012844E-008
+ Step      83 time   0.4737342 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.7205030918121338     
+ Average time per cell    3.5565479258337172E-008
+ Step time per cell       3.9626740747027927E-008
+ Step      84 time   0.4795816 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.7567710876464844     
+ Average time per cell    3.5610572292060451E-008
+ Step time per cell       3.9317593392398622E-008
+ Step      85 time   0.4854290 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.7907021045684814     
+ Average time per cell    3.5624771555459576E-008
+ Step time per cell       3.6790346105893450E-008
+ Step      86 time   0.4912765 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+ Wall clock    2.8243360519409180     
+ Average time per cell    3.5634892451208694E-008
+ Step time per cell       3.6459467891189790E-008
+ Step      87 time   0.4971244 control    sound    timestep   5.85E-03       1,       1 x  5.21E-03 y  5.21E-03
+Test problem   2 is within   0.4376943E-11% of the expected solution
+ This test is considered PASSED
+ Wall clock    2.8596410751342773     
+ First step overhead  -2.5582313537597656E-004

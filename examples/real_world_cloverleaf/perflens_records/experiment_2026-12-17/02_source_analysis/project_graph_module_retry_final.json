@@ -1,0 +1,840 @@
+{
+  "root": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate",
+  "build_system": "make",
+  "files": [
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/PdV.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/report.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/PdV_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/revert.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/PdV_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/PdV_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/accelerate.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/accelerate_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/accelerate_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/accelerate_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_cell_driver.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_cell_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_cell_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_cell_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_mom_driver.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_mom_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_mom_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_mom_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advection.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_cell_driver.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advec_mom_driver.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/build_field.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/calc_dt.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/calc_dt_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/calc_dt_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/calc_dt_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/definitions.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover_leaf.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/definitions.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/field_summary.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/field_summary_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/field_summary_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/field_summary_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/flux_calc.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/flux_calc_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/flux_calc_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/flux_calc_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/generate_chunk.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/generate_chunk_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/generate_chunk_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/generate_chunk_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/hydro.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/timestep.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/PdV.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/accelerate.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/flux_calc.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/advection.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/reset_field.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/initialise.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/parse.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/report.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/initialise_chunk.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/initialise_chunk_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/initialise_chunk_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/initialise_chunk_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/pack_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/parse.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/report.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/read_input.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/parse.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/report.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/report.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/reset_field.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/reset_field_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/reset_field_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/reset_field_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/revert.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/revert_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/revert_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/revert_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/start.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/parse.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/timer.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/timer_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/timestep.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/report.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/calc_dt.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/definitions.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_tile_halo.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_tile_halo.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_tile_halo_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_tile_halo_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/data.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity_kernel.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity_kernel.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity_kernel_c.c",
+      "language": "c",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ftocmacros.h"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    },
+    {
+      "path": "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/visit.f90",
+      "language": "fortran",
+      "hotspot_pct": 0.0,
+      "priority_score": 0.0,
+      "includes": [
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/clover.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/update_halo.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/viscosity.f90",
+        "/home/parikshit/perflens_work/source/perflens/examples/real_world_cloverleaf/perflens_records/experiment_2026-12-17/source/candidate/ideal_gas.f90"
+      ],
+      "findings": 0,
+      "scanner_backend": null,
+      "compiler_misses": 0,
+      "optimized": false
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+Timestamp: 2026-12-17T19:38:32+05:30
+Command: COMPILER=GNU OMP_NUM_THREADS=4 perflens project optimize <isolated module-retry source> --backend rules --hw intel_clx --jobs 4 --profile <gprof_report.txt> --profile-tool gprof --apply
+Pipeline exit code: 1
+
+Observed result:
+- 43 patches generated across 19 files.
+- Per-file compile checks passed, but each per-file test suite was skipped ("No test directory provided") and numerical diff was skipped ("No driver and auto-harness unavailable for this language").
+- Summary: 0 files failed compilation, 19 files unverified, 0 patches applied.
+
+Root cause: PerfLens's per-file validator cannot prove whole-application CloverLeaf numerical correctness for these mixed C/Fortran files. This is an application-validation capability gap, not a source compile failure. The pipeline correctly failed closed rather than applying unverified changes.
+
+Recovery:
+1. Kept all generated patches isolated and did not weaken or bypass the validator.
+2. Copied the pristine source into optimized_candidate_module_retry_build and overlaid the generated patch files there only.
+3. Built the full application with make COMPILER=GNU; exit code 0.
+4. Ran clover_bm_short.in with OMP_NUM_THREADS=4 and OMP_DYNAMIC=FALSE; built-in correctness passed, all 87 step/time records matched baseline, and numerical error was 0.7105427E-13%.
+5. Benchmarked only after the successful build and correctness run. The candidate median was 8.51 s versus 2.91 s baseline, so it was rejected as slower.
+
+Full command output: ../07_build_validation/perflens_optimizer_module_retry.txt
+Build record: ../07_build_validation/combined_candidate_module_retry_build.txt
+Correctness record: ../08_correctness_validation/candidate_module_retry_run.txt
+Benchmark record: ../09_benchmarking/benchmark_module_retry_repetitions.tsv

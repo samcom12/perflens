@@ -1,0 +1,10 @@
+Timestamp: 2026-12-17T19:44:52+05:30
+Command: compute median of 3 repetitions per variant, then candidate/baseline elapsed-time ratio
+Baseline sorted times: 2.76 2.91 2.93 
+Candidate sorted times: 8.35 8.51 8.52 
+Baseline median: 2.91 s
+Candidate median: 8.51 s
+Candidate/baseline: 2.92x
+Elapsed-time regression: 192.4%
+All six runs: exit_code=0, correctness=PASS, input SHA-256 verified.
+Exit code: 0
