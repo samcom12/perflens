@@ -147,6 +147,27 @@ def test_crawler_fortran(fortran_project):
     graph = ProjectCrawler(root=fortran_project).crawl()
     assert any(sf.language == "fortran" for sf in graph.files.values())
 
+def test_crawler_resolves_fortran_module_use(tmp_path):
+    provider = tmp_path / "provider.f90"
+    consumer = tmp_path / "consumer.f90"
+    second_consumer = tmp_path / "second_consumer.f90"
+    provider.write_text("MODULE shared_data\nEND MODULE shared_data\n")
+    consumer.write_text(
+        "MODULE calculation\nUSE, NON_INTRINSIC :: shared_data\n"
+        "USE, INTRINSIC :: iso_fortran_env\nEND MODULE calculation\n"
+    )
+    second_consumer.write_text(
+        "MODULE second_calculation\nUSE :: shared_data\n"
+        "END MODULE second_calculation\n"
+    )
+
+    graph = ProjectCrawler(root=tmp_path).crawl()
+    consumer_file = graph.files[consumer]
+
+    assert provider in consumer_file.includes
+    assert consumer in graph.files[provider].included_by
+    assert provider in graph.files[second_consumer].includes
+
 def test_crawler_python(python_project):
     graph = ProjectCrawler(root=python_project).crawl()
     assert any(sf.language == "python" for sf in graph.files.values())
@@ -236,6 +257,11 @@ def test_graph_language_breakdown(simple_c_project):
     lb    = graph.language_breakdown()
     assert "c" in lb
     assert lb["c"] >= 2
+
+def test_graph_language_breakdown_excludes_headers(simple_c_project):
+    graph = ProjectCrawler(root=simple_c_project).crawl()
+    assert graph.language_breakdown() == {"c": 2}
+    assert sum(graph.language_breakdown().values()) == len(graph.source_files)
 
 def test_graph_total_lines(simple_c_project):
     graph = ProjectCrawler(root=simple_c_project).crawl()

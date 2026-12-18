@@ -172,8 +172,9 @@ class ProjectGraph:
         return [f for f in self.source_files if f.hotspot_pct > 0][:top_n]
 
     def language_breakdown(self) -> dict[str, int]:
+        """Count non-header source files by language."""
         counts: dict[str, int] = {}
-        for sf in self.files.values():
+        for sf in self.source_files:
             counts[sf.language] = counts.get(sf.language, 0) + 1
         return counts
 

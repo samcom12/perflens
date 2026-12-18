@@ -10,6 +10,7 @@ import pytest
 from rich.console import Console
 
 from perflens.profiler.dispatcher import parse_profile
+from perflens.profiler.gprof_parser import GprofParser
 from perflens.profiler.models import Hotspot, ProfileData
 from perflens.profiler.vtune_parser import VTuneParser
 from perflens.profiler.hpctoolkit_parser import HPCToolkitParser
@@ -221,6 +222,44 @@ HPCTOOLKIT_CSV = textwrap.dedent("""\
     update_wetcells,1900.0,solver,src/update.c,67
     MPI_Waitall,300.0,libmpi.so,,
 """)
+
+GPROF_FLAT_PROFILE = textwrap.dedent("""\
+    Flat profile:
+
+    Each sample counts as 0.01 seconds.
+      %   cumulative   self              self     total
+     time   seconds   seconds    calls  ms/call  ms/call  name
+     32.18      3.35     3.35      174    19.25    19.25  __advec_cell_driver_module_MOD_advec_cell_driver
+     19.02      5.33     1.98       87    22.76    22.76  __flux_calc_module_MOD_flux_calc
+      0.00      5.33     0.00                             _start
+
+    %         time used by this function.
+
+    Call graph
+""")
+
+
+def test_gprof_flat_profile_and_fortran_source_attribution(tmp_path):
+    source = tmp_path / "advec_cell_driver.f90"
+    source.write_text("module advec_cell_driver_module\\nend module\\n")
+    report = _write(tmp_path, "gprof.txt", GPROF_FLAT_PROFILE)
+
+    pd = parse_profile(tool="gprof", report_path=report, source=tmp_path)
+
+    assert pd.tool == "gprof"
+    assert pd.total_time_ms == pytest.approx(5330.0)
+    assert pd.hotspots[0].function == "__advec_cell_driver_module_MOD_advec_cell_driver"
+    assert pd.hotspots[0].source_file == "advec_cell_driver.f90"
+    assert pd.hotspots[0].cpu_time_pct == pytest.approx(32.18)
+    assert pd.hotspots[0].metadata["calls"] == 174
+    assert len(pd.hotspots) == 2
+
+
+def test_gprof_rejects_report_without_flat_profile(tmp_path):
+    report = _write(tmp_path, "invalid.txt", "not a gprof report\\n")
+
+    with pytest.raises(ValueError, match="missing Flat profile section"):
+        GprofParser().parse(report_path=report)
 
 
 def test_hpctoolkit_csv_basic(tmp_path):

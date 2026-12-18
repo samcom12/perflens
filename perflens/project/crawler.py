@@ -45,7 +45,15 @@ _SKIP_DIRS = {
 # ── Include/import patterns ───────────────────────────────────────────────────
 
 _C_INCLUDE    = re.compile(r'^\s*#\s*include\s+[<"]([^>"]+)[>"]', re.MULTILINE)
-_F_USE        = re.compile(r'^\s*USE\s+(\w+)', re.IGNORECASE | re.MULTILINE)
+_F_USE        = re.compile(
+    r'^\s*USE(?:\s*,\s*(?:INTRINSIC|NON_INTRINSIC))?\s*(?:::)?\s*(\w+)',
+    re.IGNORECASE | re.MULTILINE,
+)
+_F_MODULE     = re.compile(
+    r'^\s*MODULE\s+'
+    r'(?!(?:PROCEDURE|SUBROUTINE|FUNCTION|PURE|IMPURE|ELEMENTAL|RECURSIVE)\b)(\w+)',
+    re.IGNORECASE | re.MULTILINE,
+)
 _F_INCLUDE    = re.compile(r'^\s*INCLUDE\s+[\'"]([^\'"]+)[\'"]', re.IGNORECASE | re.MULTILINE)
 _PY_IMPORT    = re.compile(r'^\s*(?:import|from)\s+([\w.]+)', re.MULTILINE)
 
@@ -134,14 +142,38 @@ class ProjectCrawler:
         """Parse each file for includes/imports and link SourceFile objects."""
         # Build a name→path index for fast lookup
         name_index: dict[str, list[Path]] = {}
+        module_index: dict[str, list[Path]] = {}
         for path in graph.files:
             name_index.setdefault(path.name, []).append(path)
             name_index.setdefault(path.stem, []).append(path)
 
         for sf in graph.files.values():
+            if sf.language != "fortran":
+                continue
+            try:
+                text = sf.path.read_text(errors="replace")
+            except OSError:
+                continue
+            for match in _F_MODULE.finditer(text):
+                module_index.setdefault(match.group(1).lower(), []).append(sf.path)
+
+        for sf in graph.files.values():
             deps = self._parse_dependencies(sf)
             for dep_name in deps:
-                resolved = self._resolve_name(dep_name, sf.path, name_index, graph)
+                module_paths = (
+                    module_index.get(dep_name.lower(), [])
+                    if sf.language == "fortran"
+                    else []
+                )
+                if module_paths:
+                    resolved = min(
+                        module_paths,
+                        key=lambda path: len(set(path.parts) ^ set(sf.path.parts)),
+                    )
+                else:
+                    resolved = self._resolve_name(
+                        dep_name, sf.path, name_index, graph
+                    )
                 if resolved and resolved != sf.path:
                     sf.includes.append(resolved)
                     dep_sf = graph.files.get(resolved)

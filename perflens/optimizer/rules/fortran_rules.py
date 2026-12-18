@@ -89,10 +89,15 @@ class ImplicitNoneRule(TransformRule):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _DO_LOOP = re.compile(
-    r"^(?P<indent>[ \t]*)DO\s+(?P<var>\w+)\s*=\s*(?P<lo>\S+)\s*,\s*(?P<hi>\S+)",
+    r"^(?P<indent>[ \t]*)DO[ \t]+(?P<var>\w+)[ \t]*="
+    r"[ \t]*(?P<lo>\S+)[ \t]*,[ \t]*(?P<hi>\S+)",
     re.IGNORECASE | re.MULTILINE,
 )
 _OMP_DO_ALREADY = re.compile(r"!\$OMP\s+PARALLEL\s+DO", re.IGNORECASE | re.MULTILINE)
+_OMP_PARALLEL_OR_DO = re.compile(
+    r"^[ \t]*!\$OMP[ \t]+(?:PARALLEL|DO)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 class FortranOpenMPDoRule(TransformRule):
@@ -116,12 +121,12 @@ class FortranOpenMPDoRule(TransformRule):
             return False
         if ctx.hardware.total_cores < 2:
             return False
-        if _OMP_DO_ALREADY.search(ctx.source):
+        if _OMP_DO_ALREADY.search(ctx.source) or _OMP_PARALLEL_OR_DO.search(ctx.source):
             return False
         return bool(_DO_LOOP.search(ctx.source))
 
     def apply(self, ctx: RuleContext) -> Optional[tuple[str, list[Patch]]]:
-        if _OMP_DO_ALREADY.search(ctx.source):
+        if _OMP_DO_ALREADY.search(ctx.source) or _OMP_PARALLEL_OR_DO.search(ctx.source):
             return None
 
         src_lines = ctx.source.splitlines()
@@ -132,7 +137,7 @@ class FortranOpenMPDoRule(TransformRule):
         depth_of:  dict[int, int] = {}     # do_line_idx -> nesting depth (0=outermost)
 
         for i, line in enumerate(src_lines):
-            if re.match(r"^\s*DO\s+\w+\s*=", line, re.IGNORECASE):
+            if re.match(r"^[ \t]*DO[ \t]+\w+[ \t]*=", line, re.IGNORECASE):
                 depth_of[i] = len(do_stack)
                 do_stack.append(i)
             elif re.match(r"^\s*(?:ENDDO|END\s+DO)\b", line, re.IGNORECASE):
@@ -194,7 +199,7 @@ _OMP_SIMD_F = re.compile(r"!\$OMP\s+SIMD", re.IGNORECASE | re.MULTILINE)
 
 # Match innermost DO (indented more than 4 spaces — a rough heuristic)
 _INNER_DO = re.compile(
-    r"^(?P<indent>[ \t]{4,})DO\s+\w+\s*=",
+    r"^(?P<indent>[ \t]{4,})DO[ \t]+\w+[ \t]*=",
     re.IGNORECASE | re.MULTILINE,
 )
 

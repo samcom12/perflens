@@ -417,6 +417,23 @@ _SIMD_DIRECTIVE = re.compile(
     r"^\s*#\s*pragma\s+(?:omp\b[^\n]*\bsimd\b|GCC\s+ivdep\b)",
     re.IGNORECASE | re.MULTILINE,
 )
+_OMP_DIRECTIVE = re.compile(r"^[ \t]*#\s*pragma\s+omp\b", re.IGNORECASE)
+
+
+def _has_openmp_directive_before(source_lines: list[str], line_number: int) -> bool:
+    """Return whether an OpenMP directive shares the loop's directive block."""
+    index = line_number - 2
+    while index >= 0:
+        line = source_lines[index].strip()
+        if not line:
+            index -= 1
+            continue
+        if not line.startswith("#pragma"):
+            break
+        if _OMP_DIRECTIVE.match(source_lines[index]):
+            return True
+        index -= 1
+    return False
 
 
 def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
@@ -439,6 +456,7 @@ def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
             end, body = _brace_block_after(ctx.source, brace)
             loops.append((match.start(), match, brace, end))
 
+        source_lines = ctx.source.splitlines()
         eligible: list[tuple[int, str]] = []
         for start, match, brace, end in loops:
             has_nested_loop = any(
@@ -457,6 +475,8 @@ def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
             if _has_stream_output(ctx.source, body):
                 continue
             lineno = ctx.source[:match.start()].count("\n") + 1
+            if _has_openmp_directive_before(source_lines, lineno):
+                continue
             eligible.append((lineno, match.group("indent")))
         return eligible
 
@@ -529,6 +549,8 @@ def _innermost_for_loops(ctx: RuleContext) -> Optional[list[tuple[int, str]]]:
     eligible: list[tuple[int, str]] = []
     for line_number, ancestors, has_for_descendant in loops:
         if has_for_descendant:
+            continue
+        if _has_openmp_directive_before(source_lines, line_number):
             continue
         if line_number in existing_simd_lines:
             continue

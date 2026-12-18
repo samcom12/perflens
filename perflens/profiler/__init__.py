@@ -1,4 +1,4 @@
-"""PerfLens profiler — VTune XML/CSV and HPCToolkit database parsers."""
+"""PerfLens profiler — VTune, HPCToolkit, and GNU gprof report parsers."""
 
 from perflens.profiler.models import ProfileData, Hotspot, RooflinePoint
 from perflens.profiler.dispatcher import parse_profile

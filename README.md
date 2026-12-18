@@ -47,7 +47,7 @@ PerfLens is an end-to-end automation framework that statically analyzes, profile
 | Module | Description |
 |--------|-------------|
 | `perflens.scanner` | Clang AST / libclang static analysis — loop patterns, memory access, vectorization hints, OpenMP/MPI idioms |
-| `perflens.profiler` | VTune XML/CSV and HPCToolkit database parsers — hotspot extraction, roofline data |
+| `perflens.profiler` | VTune XML/CSV, HPCToolkit, and GNU gprof text parsers — hotspot extraction |
 | `perflens.hardware` | Hardware capability database — cache hierarchy, SIMD width, memory bandwidth, GPU SM counts, roofline peaks |
 | `perflens.optimizer.rules` | **Zero-LLM rule engine** — 14 source-level transforms for C/C++/Python/Fortran; no key required |
 | `perflens.optimizer.backends` | Multi-backend system: `rules` \| `ollama` \| `lmstudio` \| `llamacpp` \| `vllm` \| `groq` \| `anthropic` |

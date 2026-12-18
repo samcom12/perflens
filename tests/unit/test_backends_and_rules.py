@@ -343,6 +343,30 @@ class TestOpenMPSIMDRule:
         assert not rule.applies(ctx)
         assert rule.apply(ctx) is None
 
+    def test_does_not_insert_simd_inside_openmp_worksharing_directive_block(
+        self, hw_a100, monkeypatch
+    ):
+        import perflens.optimizer.rules.c_rules as c_rules
+
+        monkeypatch.setattr(c_rules, "_CLANG_AVAILABLE", False)
+        source = textwrap.dedent("""\
+            void initialise(double *a, int n) {
+            #pragma omp parallel
+            {
+            #pragma omp for private(i)
+            #pragma ivdep
+                for (int i = 0; i < n; ++i) {
+                    a[i] = i;
+                }
+            }
+            }
+        """)
+        rule = c_rules.OpenMPSIMDRule()
+        ctx = _make_ctx(source, "c", hw_a100)
+
+        assert not rule.applies(ctx)
+        assert rule.apply(ctx) is None
+
     def test_declines_invalid_source(self, hw_a100):
         from perflens.optimizer.rules.c_rules import OpenMPSIMDRule
 
@@ -898,6 +922,42 @@ end program demo
 
         assert not r.applies(ctx)
         assert r.apply(ctx) is None
+
+    def test_does_not_nest_parallel_do_inside_existing_parallel_region(self, hw_a100):
+        from perflens.optimizer.rules.fortran_rules import FortranOpenMPDoRule
+
+        source = """subroutine work(a, n)
+!$OMP PARALLEL
+!$OMP DO
+do i = 1, n
+    a(i) = i
+end do
+!$OMP END DO
+!$OMP END PARALLEL
+end subroutine work
+"""
+        rule = FortranOpenMPDoRule()
+        ctx = _make_ctx(source, "fortran", hw_a100)
+
+        assert not rule.applies(ctx)
+        assert rule.apply(ctx) is None
+
+
+class TestFortranOpenMPSIMDRule:
+    def test_does_not_match_unbounded_do_across_newline(self, hw_a100):
+        from perflens.optimizer.rules.fortran_rules import FortranOpenMPSIMDRule
+
+        source = """subroutine advance(step_time)
+    do
+        step_time = step_time + 1
+    end do
+end subroutine advance
+"""
+        rule = FortranOpenMPSIMDRule()
+        ctx = _make_ctx(source, "fortran", hw_a100)
+
+        assert not rule.applies(ctx)
+        assert rule.apply(ctx) is None
 
 
 class TestFortranMPINonBlockingRule:

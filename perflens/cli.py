@@ -75,7 +75,10 @@ def scan(
 @app.command()
 def profile(
     source: Path           = typer.Argument(...),
-    tool: str              = typer.Option("vtune", "--tool", "-t"),
+    tool: str              = typer.Option(
+        "vtune", "--tool", "-t",
+        help="Profiler: vtune | hpctoolkit | gprof",
+    ),
     report: Optional[Path] = typer.Option(None, "--report", "-r"),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
 ):
@@ -465,7 +468,10 @@ def project_optimize(
     binary:    Optional[Path] = typer.Option(None, "--binary",
         help="Built executable to profile"),
     profile_report: Optional[Path] = typer.Option(None, "--profile", "-p"),
-    profile_tool:   str = typer.Option("vtune", "--profile-tool"),
+    profile_tool:   str = typer.Option(
+        "vtune", "--profile-tool",
+        help="Profiler report format: vtune | hpctoolkit | gprof",
+    ),
     top_n:     int  = typer.Option(10, "--top-n",
         help="Number of hotspot files to prioritise"),
     validate:  bool = typer.Option(True, "--validate/--no-validate"),

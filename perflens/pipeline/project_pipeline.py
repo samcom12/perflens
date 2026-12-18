@@ -228,13 +228,17 @@ class ProjectPipeline:
         if not report_path:
             return
 
+        root = graph.root.resolve()
         try:
-            pd = parse_profile(tool=self.profile_tool, report_path=report_path)
+            pd = parse_profile(
+                tool=self.profile_tool,
+                report_path=report_path,
+                source=root,
+            )
         except Exception as exc:
             self.console.print(f"[yellow]Profile parse error: {exc}[/yellow]")
             return
 
-        root = graph.root.resolve()
         source_by_path = {
             sf.path.resolve(): sf
             for sf in graph.files.values()

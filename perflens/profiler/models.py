@@ -52,7 +52,7 @@ class RooflinePoint:
 @dataclass
 class ProfileData:
     """Aggregated profile data from one profiler run."""
-    tool: str                  # "vtune" | "hpctoolkit"
+    tool: str                  # "vtune" | "hpctoolkit" | "gprof"
     source: Optional[Path]
     report_path: Optional[Path]
     total_time_ms: float
